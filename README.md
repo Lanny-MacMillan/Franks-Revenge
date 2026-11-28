@@ -4,10 +4,15 @@
 
 **A short retro horror platformer by Two Dudes Games**
 
-![Unity](https://img.shields.io/badge/Unity-6000.6-000000?style=for-the-badge&logo=unity&logoColor=white)
-![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)
-![Platforms](https://img.shields.io/badge/Windows%20%7C%20macOS-555555?style=for-the-badge)
+![Unity](https://img.shields.io/badge/unity-%23000000.svg?style=for-the-badge&logo=unity&logoColor=white)
+![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white)
+![Platforms](https://img.shields.io/badge/windows%20%7C%20macos-555555?style=for-the-badge)
 ![Status](https://img.shields.io/badge/status-playtesting-b3261e?style=for-the-badge)
+
+![Visitors](https://visitor-badge.laobi.icu/badge?page_id=Lanny-MacMillan.Franks-Revenge)
+![Last commit](https://img.shields.io/github/last-commit/Lanny-MacMillan/Franks-Revenge?style=flat-square)
+![Commits](https://img.shields.io/github/commit-activity/t/Lanny-MacMillan/Franks-Revenge?style=flat-square&label=commits)
+![Repo size](https://img.shields.io/github/repo-size/Lanny-MacMillan/Franks-Revenge?style=flat-square)
 
 </div>
 
