@@ -12,6 +12,28 @@ public class CandyDudeFightTests : PlayTestBase
         return Object.FindObjectsByType<FighterStats>(FindObjectsInactive.Exclude).FirstOrDefault(f => f.CompareTag(tag));
     }
 
+    // whatever shape the Game view is, both fighters are in front of the camera and on screen
+    [UnityTest]
+    public IEnumerator BothFightersAreOnScreen()
+    {
+        Prepare(false);
+        SetFlags("kitchenDoor", "bedroomDoor", "woodshedDoor", "bathroomDoor");
+        yield return new EnterPlayMode();
+        yield return StartOnTheWorldMap();
+        yield return Load("TurnBasedBathroomBattle", "Bathroom");
+        yield return Seconds(1f);
+        Camera cam = Camera.main;
+        foreach (string tag in new[] { "Hero", "Enemy" })
+        {
+            SpriteRenderer sr = Fighter(tag).GetComponent<SpriteRenderer>();
+            Assert.IsTrue(sr.enabled && sr.sprite != null, tag + " has nothing to draw");
+            Vector3 v = cam.WorldToViewportPoint(sr.bounds.center);
+            Assert.Greater(v.z, cam.nearClipPlane, tag + " is behind the camera");
+            Assert.Less(v.z, cam.farClipPlane, tag + " is past the far plane");
+            Assert.IsTrue(v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f, tag + " is off screen at " + v);
+        }
+    }
+
     [UnityTest]
     public IEnumerator LosingSendsYouBackToTheCar()
     {
