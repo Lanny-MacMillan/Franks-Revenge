@@ -15,6 +15,11 @@ public class FrankBoss : MonoBehaviour
     [SerializeField] private string curedFlag = "frankCured";
     [SerializeField] private Color cureColor = new Color(0.55f, 0.85f, 1f, 1f);
     [SerializeField] private TextAsset curedInk;
+    // the reward for finding the motor parts: he goes easier on you
+    [SerializeField] private int cureHealth = 25;          // hits to fill the CURE bar
+    [SerializeField] private float cureSpeed = 0.8f;       // his attacks run at this speed
+    [SerializeField] private float cureExtraRest = 0.4f;   // seconds added to each breather
+    [SerializeField] private int cureFewerDrips = 2;       // ceiling goo per slam
 
     [Header("Look")]
     [SerializeField] private SpriteRenderer body;
@@ -64,8 +69,10 @@ public class FrankBoss : MonoBehaviour
     private float idleTimer;
     private bool curing;
 
-    private int Phase { get { return health > maxHealth * 2 / 3 ? 1 : health > maxHealth / 3 ? 2 : 3; } }
-    private float Speed { get { return Phase == 3 ? 1.35f : Phase == 2 ? 1.15f : 1f; } }
+    private int full;
+
+    private int Phase { get { return health > full * 2 / 3 ? 1 : health > full / 3 ? 2 : 3; } }
+    private float Speed { get { return (Phase == 3 ? 1.35f : Phase == 2 ? 1.15f : 1f) * (curing ? cureSpeed : 1f); } }
 
     private void Start()
     {
@@ -88,8 +95,9 @@ public class FrankBoss : MonoBehaviour
             return;
         }
 
-        health = maxHealth;
         curing = PlayerPrefs.GetInt(holyWaterFlag) == 1;
+        full = curing ? cureHealth : maxHealth;
+        health = full;
         player = CarriedPlayer();
         baseScale = transform.localScale;
         body.sprite = calmSprite;
@@ -280,7 +288,7 @@ public class FrankBoss : MonoBehaviour
             }
 
             // breather where he shuffles toward you
-            float rest = Phase == 1 ? 1.1f : Phase == 2 ? 0.8f : 0.5f;
+            float rest = (Phase == 1 ? 1.1f : Phase == 2 ? 0.8f : 0.5f) + (curing ? cureExtraRest : 0f);
             for (float t = 0f; t < rest; t += Time.deltaTime)
             {
                 Transform player = Player();
@@ -382,6 +390,10 @@ public class FrankBoss : MonoBehaviour
             Shockwave(1f);
         }
         int drips = Phase == 1 ? 3 : Phase == 2 ? 5 : 6;
+        if (curing)
+        {
+            drips = Mathf.Max(2, drips - cureFewerDrips);
+        }
         DropGoo(drips);
         yield return new WaitForSeconds(0.5f / Speed);
         EndPose();
@@ -664,7 +676,7 @@ public class FrankBoss : MonoBehaviour
     {
         if (healthFill != null)
         {
-            float k = (float)health / maxHealth;
+            float k = (float)health / full;
             healthFill.localScale = new Vector3(curing ? 1f - k : k, 1f, 1f);
         }
     }
