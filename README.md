@@ -1,52 +1,124 @@
 <div align="center">
 
-# The Adventure
-created by: Two Dudes Games
+<img src="docs/images/banner.png" alt="Franks Revenge" width="720">
+
+**A short retro horror platformer by Two Dudes Games**
 
 ![Unity](https://img.shields.io/badge/unity-%23000000.svg?style=for-the-badge&logo=unity&logoColor=white)
 ![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white)
+![Platforms](https://img.shields.io/badge/windows%20%7C%20macos-555555?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-playtesting-b3261e?style=for-the-badge)
+
+![Visitors](https://visitor-badge.laobi.icu/badge?page_id=Lanny-MacMillan.Franks-Revenge)
+![Last commit](https://img.shields.io/github/last-commit/Lanny-MacMillan/Franks-Revenge?style=flat-square)
+![Commits](https://img.shields.io/github/commit-activity/t/Lanny-MacMillan/Franks-Revenge?style=flat-square&label=commits)
+![Repo size](https://img.shields.io/github/repo-size/Lanny-MacMillan/Franks-Revenge?style=flat-square)
 
 </div>
 
+---
 
-# The Adventure
-Two Dudes Unity Game - The Adventure
+Two dudes. One beat-up car. A road trip with no plan and half a tank of gas.
 
-## Two Dudes Rules
-1. We do not push to Main
-2. WE DO NOT PUSH TO MAIN
-  - Everyone should only ever be in develop, main is the functional version of the game. All changes will be pushed to develop, a test branch, and then you would PR to main
-   
-## Pull Repo and Run Github Desktop
-1. Install Unity/UnityHub -> https://unity.com/download
-2. Install GitHub Desktop -> https://desktop.github.com/
-3. Open Github Desktop -> File -> Options -> Accounts -> Sign In
-4. After you log in you should be able to see a lst of your git repositories.
-   - If Unity_Game_Two_Dudes is not in the list, Go to https://github.com/Lanny-MacMillan/Unity_Game_Two_Dudes and click Code -> Open with       Github Desktop. Doing this from github will clone the repo locally and you _shouldnt_ have to do steps 5-7, follow prompts to clone: <br/>
-    <img width="1262" alt="Screen Shot 2023-08-24 at 8 28 05 PM" src="https://github.com/Lanny-MacMillan/Unity_Game_Two_Dudes/assets/102826450/d8570c98-5e79-4cd1-bed2-5ad3b41bc324">
-5. Find and click Unity_Game_Two_Dudes and then click "Clone Unity_Game_Two_Dudes"
-6. Then choose local path location and click "Clone"
-7. You can then open the project using Unity Hub
+Around midnight, the bridge out of town is just... gone. The only thing for miles is an old house with a cross on the roof, and a treehouse leaking green smoke.
 
-## Unity Hub
-1. Click Projects and find the "Evil Frank/Franks Revenge" from your local path location
-2. Click "Evil Frank/Franks Revenge" and Unity Hub should open Unity.
+*They should have stayed in the car.*
 
-## Starting Game
-1. Once Unity Hub has opened Unity, click the Project Tab on the bottom.
-   - Assets -> Level -> Scenes -> World Map
-     
-**NOTE** - The Game will only be playable if you start it at the World Map. The playerChar, playerCharHealth, Inventory UI, and GameOver UI are all created on that initial scene and then carried from scene to scene until death. If you open another scene, it will load and you can style or create but wont be playable, with the playerChar.
+<div align="center">
 
-## Making Changes to the Game
-Before you even start editing or making changes. 
-1. Go to GitHub Desktop, set current branch to develop and fetch or pull latest code changes
-2. Now that develop has the most recent changes. While in develop click "New Branch" from the "Current Branch list" and make a new feature branch. Label the branch to reflect the changes your making. I usually do something like: "turnBasedBattle/statChanges", "worldMap/enemies", or "bathroom/design". So anyone including yourself can easily see what the branch has, this will help alot as things are added and added.
-   - This new branch off develop is local to you and wont interfere with the game as a whole so dont be afraid, if things go bad you can switch back to develop and create another branch and just forget the broken branch ever existed.
-3. Make edits
-4. If you want to add these edits to the game. Open github Desktop and "current Branch" should be set to your new feature branch from step 2 and not develop or main. Fill out the summary of what the change entails and click "Commit to Main". This message is just a note that can be viewed on GitHub and tell the team on the PR whats been done in the commit history.
-5. Next CLick "Push to Origin". This will push staged and commited changes to the selected feature branch.
-6. Open GitHub -> Unity_Game_Two_Dudes -> Pull Requests Tab -> New Pull Request
-7. Set Compare Feature Branch to Base Develop, Image below:
-   <img width="1166" alt="Screen Shot 2023-08-24 at 11 55 12 PM" src="https://github.com/Lanny-MacMillan/Unity_Game_Two_Dudes/assets/102826450/9c4eefe4-78e0-48dc-a826-d17bead83a16">
-8. Set a reviewer to approve the change and click submit PR
+| | |
+|:---:|:---:|
+| <img src="docs/images/intro.png" alt="The intro: two dudes driving at night" width="420"> | <img src="docs/images/worldmap.png" alt="Stranded at the broken bridge" width="420"> |
+| The road trip | Stranded at the broken bridge |
+| <img src="docs/images/house.png" alt="The house with a cross on the roof" width="420"> | <img src="docs/images/woods.png" alt="The dead woods and the treehouse" width="420"> |
+| The house | The woods and the treehouse |
+
+</div>
+
+## The game
+
+Pick your dude and work through a haunted property one locked door at a time. Find the keys, fight off what lives in the dark, and find out what's waiting at the top of that treehouse.
+
+- **Explore** a haunted house, a woodshed, dead woods and a treehouse
+- **Salt is your only weapon.** Throw it at ghosts, bats and worse
+- **Puzzles and encounters** in every room, from riddles in the closet to something in the mirror
+- **Platforming** up through the trees while the woods fight back
+- **More than one ending.** Fight with skill, or fight with brains
+- **No save points.** Beat it in one run
+
+## Controls
+
+| Action | Keys |
+|---|---|
+| Move | A / D or Left / Right |
+| Jump | Space (hold for higher) |
+| Throw salt | Left Ctrl or left mouse |
+| Use doors, talk | Up, W or Enter |
+| Next line of dialogue | Enter or Space |
+| Pick a dialogue choice | Number keys or click |
+| Pause | Esc or P |
+
+## Running the project
+
+1. Install **Unity Hub** and Unity **6000.6.10f1** (Hub offers the right version when you add the project).
+2. Clone the repo:
+   ```bash
+   git clone https://github.com/Lanny-MacMillan/Franks-Revenge.git
+   ```
+3. In Unity Hub, click **Add** and pick the `Franks-Revenge` folder.
+4. Play it:
+   - **The full game:** open `Assets/Level/Scenes/CreatedBy` and press Play.
+   - **Straight into gameplay:** open `Assets/Level/Scenes/WorldMap`. The player, HUD and Game Over screen are created there and carried from room to room, so other rooms aren't playable on their own.
+   - **Jump to any part of the game:** use the **Franks Revenge → Dev** menu, then press Play in WorldMap. It can start you at each boss, the fountain secret or the basement, and **Mobs Off** turns enemies off while you test a level.
+
+## Project layout
+
+| Folder | What's in it |
+|---|---|
+| `Assets/Code/Scripts` | Gameplay code, one folder per area (Level, Enemy, Basement, Menus, Audio...) |
+| `Assets/Level/Scenes` | Every scene, from the splash to the outro |
+| `Assets/Sprites` | Characters, mobs, rooms, story panels and UI |
+| `Assets/Audio` | Music and sound effects, played through `Resources/SoundBank` |
+| `Assets/Tests/Editor` | Automated tests |
+| `Assets/Editor` | The Dev menu |
+
+## Docs
+
+- **[GAMEINFO.md](GAMEINFO.md)** is the full spoiler guide: the key path, every room and fight, the secret, the basement map, art credits and how to build a release.
+
+## Tests
+
+The project has 67 automated tests: build settings, sounds, save data, room setup, and full play-throughs of the doors, the boss fights and both endings.
+
+Run them from **Window → General → Test Runner → EditMode → Run All**. They back up your save and put it back afterwards.
+
+## Working on it
+
+`develop` is the working branch and the source of truth. `main` is synced from `develop` when it's in a good state.
+
+1. Pull the latest `develop`.
+2. Make a branch named for the change, like `woods/new-mobs` or `bathroom/fight-tuning`.
+3. Commit, push, and open a pull request into `develop`.
+4. Nobody pushes straight to `develop` or `main`.
+
+## Building a release
+
+Builds go in `Builds/` (ignored by git). The steps for Windows and Mac builds and uploading to itch.io are in [GAMEINFO.md](GAMEINFO.md#building-a-release). On an Apple Silicon Mac, set the Windows build's **Architecture to x64**.
+
+## Credits
+
+<div align="center">
+
+<img src="docs/images/twodudes.png" alt="Two Dudes" width="320">
+
+**A Two Dudes game**
+
+</div>
+
+| | |
+|---|---|
+| Story & game ideas | Lanny MacMillan, Mike Irwin |
+| Programming & development | Lanny MacMillan |
+| Sprites, design & assets | Mike Irwin |
+
+Music, fonts and a few textures come from third-party packs. They're all listed with their sources in [GAMEINFO.md](GAMEINFO.md#art-and-assets-to-replace).
