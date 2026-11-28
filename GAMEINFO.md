@@ -353,6 +353,14 @@ Run them before merging: **Window → General → Test Runner → EditMode → R
 
 The tests share the editor's save, so the play-mode ones back it up first and put it back afterwards, along with the Mobs Off setting. Any error logged while they play fails the test.
 
+## Building a release
+
+Player Settings: **Franks Revenge** by **Two Dudes**, version in *Version* (0.9.0 for the first itch build), icon `Sprites/Utility/appIcon.png` (the Two Dudes logo for now), no Unity splash. Builds go in `Builds/`, which git ignores.
+
+- **Windows:** File → Build Profiles → Windows, **Architecture x64**. A Mac with Apple Silicon defaults to ARM64, which most PCs can't run. Zip everything in the build folder except `Franks Revenge_BackUpThisFolder_ButDontShipItWithYourGame`.
+- **Mac:** File → Build Profiles → macOS. The app isn't signed by Apple, so players right-click it and choose **Open** the first time.
+- **itch.io:** upload each zip and tick its platform (Windows / macOS). Bump the version for every upload.
+
 ## Testing shortcuts (Editor only)
 
 Use **Franks Revenge → Dev** in the Unity menu, then press Play in **WorldMap**.
