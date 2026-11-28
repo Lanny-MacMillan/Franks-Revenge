@@ -190,6 +190,7 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
 - **Key:** grab the Treehouse key at the far end and the floor drops you into the Bedroom.
 
 ### Basement (first person, final boss)
+- **Story:** before the dudes showed up, Frank (Matt) found a weird baggie down here and took one hit. That's what possessed him, and it's where the green smoke from the treehouse comes from. The thing in the baggie, **The Stash**, waits at the far end of the maze. Kill Frank and the Basement key drops out of his puddle; cure him and he tells you about the baggie and hands it over. (The baggie, the name and the ending lines were written with the basement in PR #31; Mike's notes only said "Doom/Wolfenstein-style maze, the end".)
 - **Getting in:** the Basement door on the 1st floor (far right) needs the Basement key from Frank. Going down switches the game to first person.
 - **Controls down here:**
 
@@ -221,6 +222,43 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
 - **Ending:** the screen fades out, the ending text plays (it changes depending on kill or cure, and whether Frank was cured), then the **outro**: the house at sunrise, then you driving off. Frank rides in the back if you cured him, otherwise the back seat is empty. Then **THE END**, the credits (A Two Dudes game, with portraits of Lanny and Mike next to their names. Story & game ideas: Lanny MacMillan and Mike Irwin. Programming & development: Lanny MacMillan. Sprites, design & assets: Mike Irwin), then a few seconds of black silence, then Candy Dude screams in your face, then back to the title for a fresh run. Enter or Space skips each line, holding it speeds up the credits, Esc skips to the title.
 
 Flags: `basementCleared` (boss beaten), `stashCured` (cured instead of killed).
+
+#### Basement map (overhead, north up)
+
+Drawn from the map text in `BasementMaze.cs`, which builds the level, so editing that text changes the real maze. Each square is 2 m; columns are letters, rows are numbers.
+
+```
+   ABCDEFGHIJKLMNOPQRSTU
+ 1 #####################
+ 2 #..G..#...T...#######
+ 3 #.###.#.#####.#######
+ 4 #.#...#.#.b.#.#######
+ 5 #.#.###.#.#.#F#######
+ 6 #.#..b.T#.#...#.....#
+ 7 #.#####.#.###B#.....#
+ 8 #..^..#.#...#.....X.#
+ 9 #####.#.###.#.#.....#
+10 #.F...#.G.#.#.#.....#
+11 #.#######.#.#.#######
+12 #.#..b.^..#...#######
+13 #.#.#########.#######
+14 #S#..F..G..^..#######
+15 #D###################
+```
+
+`S` start (facing north) · `D` door upstairs · `#` stone wall · `B` barred wall (see-through) · `G` ghost · `b` bat · `^` spikes · `T` crusher · `F` green flame vent · `X` The Stash, in the 5×5 chamber P6–T10.
+
+No dead ends: one long winding path with two loops off it. The shortest route is 71 squares and 18 turns:
+
+1. **Stairs:** start at B14 with the door behind you (B15). North to B10, east past the flame vent at C10.
+2. **Long hall:** north at F10, west along row 8 through spikes (D8), then up the west hall to B2.
+3. **Top:** east past a ghost (D2), down at F2, then east along row 6 past a bat (F6) and the crusher on the corner (H6).
+4. **Middle shaft:** south to H10, ghost at I10, south at J10, west along row 12 past spikes (H12) and a bat (F12).
+5. **Bottom gauntlet:** row 14 east: flame vent (F14), ghost (I14), spikes (L14).
+6. **Approach:** north at N14 up to N8. The bars at N7 show a flame vent behind them. Turn east into the chamber.
+7. **Boss:** The Stash is at S8, by the back wall.
+
+Off the route: crusher K2, bat K4 and flame vent N5 in the north-east loop, and an empty middle loop down columns J–L.
 
 ---
 
