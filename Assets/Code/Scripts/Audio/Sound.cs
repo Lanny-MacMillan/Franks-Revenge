@@ -90,7 +90,7 @@ public class Sound : MonoBehaviour
         }
     }
 
-    public static void Play(string key, float volumeScale = 1f)
+    public static void Play(string key, float volumeScale = 1f, float pitch = 1f)
     {
         if (instance == null)
         {
@@ -103,7 +103,7 @@ public class Sound : MonoBehaviour
         }
         AudioSource s = instance.sfxSources[instance.nextSfx];
         instance.nextSfx = (instance.nextSfx + 1) % instance.sfxSources.Length;
-        s.pitch = 1f + Random.Range(-e.pitchJitter, e.pitchJitter);
+        s.pitch = pitch * (1f + Random.Range(-e.pitchJitter, e.pitchJitter));
         s.clip = e.clips[Random.Range(0, e.clips.Length)];
         s.volume = e.volume * volumeScale * SfxVolume;
         s.Play();

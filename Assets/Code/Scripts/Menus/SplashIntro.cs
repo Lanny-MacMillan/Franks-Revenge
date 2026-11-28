@@ -15,6 +15,7 @@ public class SplashIntro : MonoBehaviour
     [SerializeField] private int slapFrame = 4;
     [SerializeField] private int landFrame = 7;
     [SerializeField] private float hopHeight = 0.35f;
+    [SerializeField] private float blackPause = 1f;     // silent black between the logo and the title
 
     private SpriteRenderer fade;
     private SpriteRenderer burst;
@@ -78,7 +79,7 @@ public class SplashIntro : MonoBehaviour
             yield return new WaitForSeconds(0.12f);
         }
         yield return new WaitForSeconds(0.6f);
-        yield return Leave(0.45f);
+        yield return Leave(0.45f, blackPause);
     }
 
     private static float HoldUntil(float[] hold, int from, int to)
@@ -151,10 +152,13 @@ public class SplashIntro : MonoBehaviour
         names.alpha = 1f;
     }
 
-    private IEnumerator Leave(float time)
+    private IEnumerator Leave(float time, float pause = 0f)
     {
         leaving = true;
         yield return Fade(fade.color.a, 1f, time);
+        yield return new WaitForSeconds(pause);
+        // the title screams a beat after it appears
+        TitleScreenMenu.ScreamOnArrival = true;
         SceneManager.LoadScene(nextScene);
     }
 
