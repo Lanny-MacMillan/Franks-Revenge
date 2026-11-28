@@ -25,6 +25,9 @@ The two dudes are on a road trip when the bridge goes out, leaving them stranded
 | Use door / talk / interact | Enter, Up arrow or W |
 | Dialogue: next line | Enter or Space |
 | Dialogue: pick a choice | Number keys 1-9, or click |
+| Pause | Esc or P |
+
+In game, **Pause → Controls** shows all of these, plus the basement and battle controls. **Back** or Esc returns to the pause menu.
 
 ---
 
@@ -348,6 +351,10 @@ Run them before merging: **Window → General → Test Runner → EditMode → R
 - **Play mode:** real door arrivals (one player, at the door, no drop), two tosses kill a ghost that can't hurt you while dying, hearts heal, the splash reaches the title.
 - **Boss fights and endings:** curing or killing the Stash reaches the outro with the right Frank ending; losing to Candy Dude goes to the car and winning wrecks the bathroom; killing or curing Frank unlocks the exit and gives the Basement key.
 - **Story and menus:** the outro picks the right drive-off panel for each dude and Frank's fate, Esc skips the intro and outro, and picking a dude saves the choice and skins the player.
+- **Candy Dude fight on screen:** the battle sprites sit flat on their canvas and draw in the right order, the fight fits any screen shape, and in play both fighters are in front of the camera and on screen.
+- **Pause and Controls:** the pause menu has a Controls button and a Back button, the Controls screen lists every action, and Controls / Back / unpause switch the right panels.
+- **Screens:** the pixel font isn't wiped on build and has every regular character, and Game Over dims the whole screen.
+- **Title scream:** coming from the splash, the title shows first and screams a beat later; quitting to the title is quiet.
 
 **Coverage:** the tests run about 53% of the game's code (`Assets/Code`). To check it: Window → Analysis → Code Coverage, tick *Enable Code Coverage*, then run the tests; the report lands in `CodeCoverage/` (ignored by git). Coverage needs the editor in Debug mode (the bug icon, bottom right).
 
