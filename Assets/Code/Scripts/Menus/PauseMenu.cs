@@ -4,6 +4,7 @@ using UnityEngine;
 public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject pausePanel;
+    [SerializeField] private GameObject controlsPanel;
     [SerializeField] private GameManagerScript gameManager;
 
     public static bool IsPaused { get; private set; }
@@ -17,7 +18,11 @@ public class PauseMenu : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
         {
-            if (IsPaused)
+            if (IsPaused && controlsPanel != null && controlsPanel.activeSelf)
+            {
+                HideControls();
+            }
+            else if (IsPaused)
             {
                 Resume();
             }
@@ -50,6 +55,20 @@ public class PauseMenu : MonoBehaviour
         SetPaused(false);
     }
 
+    public void ShowControls()
+    {
+        Sound.Play("menuSelect");
+        pausePanel.SetActive(false);
+        controlsPanel.SetActive(true);
+    }
+
+    public void HideControls()
+    {
+        Sound.Play("menuSelect");
+        controlsPanel.SetActive(false);
+        pausePanel.SetActive(true);
+    }
+
     public void Restart()
     {
         Sound.Play("menuSelect");
@@ -71,6 +90,10 @@ public class PauseMenu : MonoBehaviour
         if (pausePanel != null)
         {
             pausePanel.SetActive(paused);
+        }
+        if (controlsPanel != null)
+        {
+            controlsPanel.SetActive(false);
         }
     }
 
