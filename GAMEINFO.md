@@ -144,7 +144,7 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
 - **The room:**
   - Climb to the top of the tallest tree at the far end of the woods to reach the Treehouse. Smoke pours out of the window while he's in there.
   - Frank twitches, then the possession kicks in.
-  - The exit locks and his health bar appears. **45 HP; each salt hit does 1.**
+  - The exit locks and his health bar appears. **45 HP; each salt hit does 1.** With holy water it's an easier fight (see the secret below).
 - **Attacks** (he never uses the same one 3 times in a row):
   - **Spit:**
     - A wind-up, then a straight green spit aimed at you.
@@ -279,7 +279,7 @@ Cure Frank instead of killing him.
 5. **Fight Frank holding the holy water:**
    - Your salt turns **blue**.
    - His bar becomes a blue **CURE** bar that fills up with every hit instead of draining.
-   - He fights exactly as hard, so you still have to survive him.
+   - **He's easier, as the reward for finding the parts:** the CURE bar fills in **25 hits** instead of 45, his attacks run at **80% speed**, he rests **0.4 s longer** between attacks, and **2 fewer goo drips** fall per slam. He still goes through all three phases. All four numbers are on Frank in the Treehouse (Inspector: Cure Health, Cure Speed, Cure Extra Rest, Cure Fewer Drips).
    - The first time you throw salt after filling up, your dude says "Huh... my salt looks different." in a little bubble.
 6. **Cure him.** When the bar fills, the green drains out of him and he's just Frank again: soaked, confused and swearing off whatever he found in the basement. He hands over the **Basement key**. Come back later and he's still chilling in the Treehouse.
 
@@ -350,6 +350,7 @@ Run them before merging: **Window → General → Test Runner → EditMode → R
 - **Gameplay data:** ghosts take 2 salt hits, salt is an arcing toss, climbable branches are one-way platforms, the player prefab has its helpers.
 - **Play mode:** real door arrivals (one player, at the door, no drop), two tosses kill a ghost that can't hurt you while dying, hearts heal, the splash reaches the title.
 - **Boss fights and endings:** curing or killing the Stash reaches the outro with the right Frank ending; losing to Candy Dude goes to the car and winning wrecks the bathroom; killing or curing Frank unlocks the exit and gives the Basement key.
+- **Frank with holy water is easier:** killing takes his full 45 hits at full speed; curing takes 25 hits and he's slower.
 - **Story and menus:** the outro picks the right drive-off panel for each dude and Frank's fate, Esc skips the intro and outro, and picking a dude saves the choice and skins the player.
 - **Candy Dude fight on screen:** the battle sprites sit flat on their canvas and draw in the right order, the fight fits any screen shape, and in play both fighters are in front of the camera and on screen.
 - **Pause and Controls:** the pause menu has a Controls button and a Back button, the Controls screen lists every action, and Controls / Back / unpause switch the right panels.

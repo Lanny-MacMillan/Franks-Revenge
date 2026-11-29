@@ -102,4 +102,20 @@ public class GameplayDataTests
             Assert.Greater(door.SpawnPoint.y, 0f, "the treehouse should be up in the tree");
         });
     }
+
+    // finding the motor parts and holy water should make Frank easier, not just recolour his bar
+    [Test]
+    public void HolyWaterFrankIsEasier()
+    {
+        TestUtil.WithScene(TestUtil.ScenesDir + "Treehouse.unity", scene =>
+        {
+            var frank = new SerializedObject(TestUtil.InScene<FrankBoss>(scene).Single());
+            Assert.Less(frank.FindProperty("cureHealth").intValue, frank.FindProperty("maxHealth").intValue, "fewer hits to cure than to kill");
+            Assert.Greater(frank.FindProperty("cureHealth").intValue, 0);
+            Assert.Less(frank.FindProperty("cureSpeed").floatValue, 1f, "slower attacks");
+            Assert.Greater(frank.FindProperty("cureSpeed").floatValue, 0f);
+            Assert.GreaterOrEqual(frank.FindProperty("cureExtraRest").floatValue, 0f);
+            Assert.GreaterOrEqual(frank.FindProperty("cureFewerDrips").intValue, 0);
+        });
+    }
 }
