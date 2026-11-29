@@ -56,7 +56,7 @@ Pick your dude and work through a haunted property one locked door at a time. Fi
 | Use doors, talk | Up, W or Enter |
 | Next line of dialogue | Enter or Space |
 | Pick a dialogue choice | Number keys or click |
-| Pause | Esc or P |
+| Pause | Esc or P (Pause → Controls shows them all in game) |
 
 ## Running the project
 
@@ -88,7 +88,7 @@ Pick your dude and work through a haunted property one locked door at a time. Fi
 
 ## Tests
 
-The project has 67 automated tests: build settings, sounds, save data, room setup, and full play-throughs of the doors, the boss fights and both endings.
+The project has 81 automated tests: build settings, sounds, save data, room setup, menus and screens, and full play-throughs of the doors, the boss fights and both endings.
 
 Run them from **Window → General → Test Runner → EditMode → Run All**. They back up your save and put it back afterwards.
 

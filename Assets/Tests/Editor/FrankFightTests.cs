@@ -7,6 +7,8 @@ using UnityEngine.TestTools;
 public class FrankFightTests : PlayTestBase
 {
     private FrankBoss frank;
+    private int hits;
+    private float startSpeed;
 
     private IEnumerator FightFrank()
     {
@@ -23,12 +25,17 @@ public class FrankFightTests : PlayTestBase
             yield return null;
         }
         Assert.IsTrue(Get<bool>(frank, "fighting"), "the fight never started");
+        startSpeed = (float)typeof(FrankBoss).GetProperty("Speed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(frank);
 
+        hits = 0;
         giveUp = Time.time + 40f;
         while (!Get<bool>(frank, "dead") && Time.time < giveUp)
         {
             Player().health = Player().maxHealth;
-            frank.TakeSalt(1);
+            if (frank.TakeSalt(1))
+            {
+                hits++;
+            }
             yield return Seconds(0.05f);
         }
         Assert.IsTrue(Get<bool>(frank, "dead"), "Frank never went down");
@@ -69,6 +76,8 @@ public class FrankFightTests : PlayTestBase
         yield return FightFrank();
         Assert.AreEqual(1, PlayerPrefs.GetInt("frankDefeated"), "frankDefeated");
         Assert.AreEqual(0, PlayerPrefs.GetInt("frankCured"), "frankCured");
+        Assert.AreEqual(Get<int>(frank, "maxHealth"), hits, "killing takes his full health");
+        Assert.AreEqual(1f, startSpeed, 0.001f, "full speed without holy water");
         Assert.IsNotNull(BasementKey(), "the Basement key should appear");
         Assert.IsTrue(Get<Behaviour>(frank, "exitDoor").enabled, "the exit should unlock");
     }
@@ -83,6 +92,11 @@ public class FrankFightTests : PlayTestBase
         yield return FightFrank();
         Assert.AreEqual(1, PlayerPrefs.GetInt("frankDefeated"), "frankDefeated");
         Assert.AreEqual(1, PlayerPrefs.GetInt("frankCured"), "frankCured");
+        // the reward for finding the motor parts: fewer hits and a slower Frank
+        Assert.AreEqual(Get<int>(frank, "cureHealth"), hits, "the CURE bar fills after cureHealth hits");
+        Assert.Less(hits, Get<int>(frank, "maxHealth"), "curing should take fewer hits than killing");
+        Assert.AreEqual(Get<float>(frank, "cureSpeed"), startSpeed, 0.001f, "he's slower with holy water");
+        Assert.Less(startSpeed, 1f, "he's slower with holy water");
         Assert.IsNotNull(BasementKey(), "Frank should hand over the Basement key");
         Assert.IsTrue(Get<Behaviour>(frank, "exitDoor").enabled, "the exit should unlock");
     }
