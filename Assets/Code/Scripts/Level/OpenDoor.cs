@@ -52,16 +52,17 @@ public class OpenDoor : MonoBehaviour
     public int treehouseKeyObtained;
     public int basementKeyObtained;
 
-    // leaving a building/room is Down (or S), entering is Up (or W); Enter works for both
-    private bool isExit;
+    // doors in the back wall use Up (or W). Indent exits in the front floor, like the house's
+    // front door, use Down (or S). Enter works for both.
+    private bool isFrontExit;
 
     private void Start()
     {
         sceneSwitch = FindAnyObjectByType<SceneSwitch>();
-        isExit = Depth(sceneName) < Depth(gameObject.scene.name);
+        isFrontExit = IsFrontExit(gameObject.scene.name, sceneName);
 
-        // point the prompt arrow down for exits
-        if (isExit && prompt != null)
+        // point the prompt arrow down for front exits
+        if (isFrontExit && prompt != null)
         {
             foreach (SpriteRenderer sr in prompt.GetComponentsInChildren<SpriteRenderer>(true))
             {
@@ -70,16 +71,10 @@ public class OpenDoor : MonoBehaviour
         }
     }
 
-    // how far "inside" a scene is: outside < ground floor < upstairs < any room
-    private static int Depth(string scene)
+    // the only front-floor indent right now: the house's ground floor out to the World Map
+    private static bool IsFrontExit(string fromScene, string toScene)
     {
-        switch (scene)
-        {
-            case "WorldMap":              return 0;
-            case "HouseInterior1stFloor": return 1;
-            case "HouseInterior2ndFloor": return 2;
-            default:                      return 3;
-        }
+        return fromScene == "HouseInterior1stFloor" && toScene == "WorldMap";
     }
 
     private void Update()
@@ -139,7 +134,7 @@ public class OpenDoor : MonoBehaviour
         {
             return true;
         }
-        return isExit
+        return isFrontExit
             ? Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)
             : Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W);
     }
