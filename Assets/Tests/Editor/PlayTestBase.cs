@@ -56,6 +56,15 @@ public abstract class PlayTestBase
     protected static void Prepare(bool mobs)
     {
         SaveGuard.Backup();
+
+        // start every test from a clean run, so flags from your own save (e.g. holyWater) don't leak in.
+        // TearDown restores your save afterwards.
+        foreach (string key in TestUtil.Field<string[]>(typeof(GameManagerScript), "doorKeys"))
+        {
+            PlayerPrefs.SetInt(key, 0);
+        }
+        PlayerPrefs.Save();
+
         if (!SessionState.GetBool(NoMobsBackup + ".set", false))
         {
             SessionState.SetBool(NoMobsBackup, EditorPrefs.GetBool(NoMobs, false));
