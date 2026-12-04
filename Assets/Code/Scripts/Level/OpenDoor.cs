@@ -52,9 +52,34 @@ public class OpenDoor : MonoBehaviour
     public int treehouseKeyObtained;
     public int basementKeyObtained;
 
+    // leaving a building/room is Down (or S), entering is Up (or W); Enter works for both
+    private bool isExit;
+
     private void Start()
     {
         sceneSwitch = FindAnyObjectByType<SceneSwitch>();
+        isExit = Depth(sceneName) < Depth(gameObject.scene.name);
+
+        // point the prompt arrow down for exits
+        if (isExit && prompt != null)
+        {
+            foreach (SpriteRenderer sr in prompt.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                sr.flipY = !sr.flipY;
+            }
+        }
+    }
+
+    // how far "inside" a scene is: outside < ground floor < upstairs < any room
+    private static int Depth(string scene)
+    {
+        switch (scene)
+        {
+            case "WorldMap":              return 0;
+            case "HouseInterior1stFloor": return 1;
+            case "HouseInterior2ndFloor": return 2;
+            default:                      return 3;
+        }
     }
 
     private void Update()
@@ -110,10 +135,13 @@ public class OpenDoor : MonoBehaviour
 
     private bool UsePressed()
     {
-        return Input.GetKeyDown(KeyCode.Return)
-            || Input.GetKeyDown(KeyCode.KeypadEnter)
-            || Input.GetKeyDown(KeyCode.UpArrow)
-            || Input.GetKeyDown(KeyCode.W);
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            return true;
+        }
+        return isExit
+            ? Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)
+            : Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W);
     }
 
     private void OnDrawGizmosSelected()

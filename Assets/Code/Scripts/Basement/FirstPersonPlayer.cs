@@ -61,9 +61,10 @@ public class FirstPersonPlayer : MonoBehaviour
             return;
         }
 
-        float turn = (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? -1f : 0f) + (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1f : 0f);
+        // standard FPS keys: A/D strafe, Q/E or the arrow keys turn (plus the mouse)
+        float turn = (Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.LeftArrow) ? -1f : 0f) + (Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.RightArrow) ? 1f : 0f);
         float forward = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f);
-        float strafe = (Input.GetKey(KeyCode.E) ? 1f : 0f) - (Input.GetKey(KeyCode.Q) ? 1f : 0f);
+        float strafe = (Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f);
 
         yaw += turn * turnSpeed * Time.deltaTime + Input.GetAxis("Mouse X") * mouseSensitivity;
         Vector3 dir = Quaternion.Euler(0f, yaw, 0f) * new Vector3(strafe, 0f, forward);
