@@ -52,9 +52,29 @@ public class OpenDoor : MonoBehaviour
     public int treehouseKeyObtained;
     public int basementKeyObtained;
 
+    // doors in the back wall use Up (or W). Indent exits in the front floor, like the house's
+    // front door, use Down (or S). Enter works for both.
+    private bool isFrontExit;
+
     private void Start()
     {
         sceneSwitch = FindAnyObjectByType<SceneSwitch>();
+        isFrontExit = IsFrontExit(gameObject.scene.name, sceneName);
+
+        // point the prompt arrow down for front exits
+        if (isFrontExit && prompt != null)
+        {
+            foreach (SpriteRenderer sr in prompt.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                sr.flipY = !sr.flipY;
+            }
+        }
+    }
+
+    // the only front-floor indent right now: the house's ground floor out to the World Map
+    private static bool IsFrontExit(string fromScene, string toScene)
+    {
+        return fromScene == "HouseInterior1stFloor" && toScene == "WorldMap";
     }
 
     private void Update()
@@ -110,10 +130,13 @@ public class OpenDoor : MonoBehaviour
 
     private bool UsePressed()
     {
-        return Input.GetKeyDown(KeyCode.Return)
-            || Input.GetKeyDown(KeyCode.KeypadEnter)
-            || Input.GetKeyDown(KeyCode.UpArrow)
-            || Input.GetKeyDown(KeyCode.W);
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            return true;
+        }
+        return isFrontExit
+            ? Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)
+            : Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W);
     }
 
     private void OnDrawGizmosSelected()

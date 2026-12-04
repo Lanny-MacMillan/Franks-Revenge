@@ -1,4 +1,6 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // Esc or P. Lives on the GameManager so it travels between scenes with it.
 public class PauseMenu : MonoBehaviour
@@ -8,6 +10,14 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private GameManagerScript gameManager;
 
     public static bool IsPaused { get; private set; }
+
+    // the basement is a surprise genre switch, so its controls only show up once you're down there
+    public const string BasementScene = "Basement";
+    public const string BasementHeading = "<color=#9a9a9a>IN THE BASEMENT</color>";
+    private const string SectionHeading = "<color=#9a9a9a>";
+
+    private TMP_Text controlsText;
+    private string allControls;
 
     private void Start()
     {
@@ -59,7 +69,40 @@ public class PauseMenu : MonoBehaviour
     {
         Sound.Play("menuSelect");
         pausePanel.SetActive(false);
+        RefreshControlsText();
         controlsPanel.SetActive(true);
+    }
+
+    private void RefreshControlsText()
+    {
+        if (controlsText == null)
+        {
+            foreach (TMP_Text t in controlsPanel.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (t.text.Contains(BasementHeading))
+                {
+                    controlsText = t;
+                    allControls = t.text;
+                    break;
+                }
+            }
+        }
+        if (controlsText != null)
+        {
+            controlsText.text = ControlsFor(allControls, SceneManager.GetActiveScene().name == BasementScene);
+        }
+    }
+
+    // the full controls list, minus the basement section unless you're in the basement
+    public static string ControlsFor(string all, bool inBasement)
+    {
+        int start = all.IndexOf(BasementHeading);
+        if (inBasement || start < 0)
+        {
+            return all;
+        }
+        int end = all.IndexOf(SectionHeading, start + BasementHeading.Length);
+        return end < 0 ? all.Substring(0, start).TrimEnd() + "\n" : all.Substring(0, start) + all.Substring(end);
     }
 
     public void HideControls()

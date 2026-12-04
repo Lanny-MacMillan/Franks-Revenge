@@ -54,6 +54,28 @@ public class PauseMenuTests
     }
 
     [Test]
+    public void BasementControlsStayHiddenUntilTheBasement()
+    {
+        TestUtil.WithScene(WorldMap, scene =>
+        {
+            GameObject controls = Panel(TestUtil.InScene<PauseMenu>(scene).Single(), "controlsPanel");
+            string all = controls.GetComponentsInChildren<TMP_Text>(true).Select(t => t.text).Single(t => t.Contains(PauseMenu.BasementHeading));
+
+            string outside = PauseMenu.ControlsFor(all, false);
+            foreach (string spoiler in new[] { "IN THE BASEMENT", "STEP SIDEWAYS", "Q / E" })
+            {
+                Assert.IsFalse(outside.Contains(spoiler), "basement control shown before the basement: " + spoiler);
+            }
+            foreach (string kept in new[] { "MOVE", "JUMP", "PAUSE", "IN A BATTLE", "USE AN ABILITY" })
+            {
+                Assert.IsTrue(outside.Contains(kept), "lost a normal control: " + kept);
+            }
+
+            Assert.AreEqual(all, PauseMenu.ControlsFor(all, true), "the basement shows everything");
+        });
+    }
+
+    [Test]
     public void ControlsOpenAndCloseFromPause()
     {
         var root = new GameObject("PauseTest");

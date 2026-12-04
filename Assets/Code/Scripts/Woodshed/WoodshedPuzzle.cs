@@ -1,7 +1,9 @@
 using System.Collections;
 using UnityEngine;
 
-// each lever flips itself + neighbours; match the wall-scratch pattern to drop the key (all up = jam + reset)
+// each lever flips only itself. every lever set to match the wall scratches drops the key past more shelves,
+// so you can see you're on the right track. a wrong pull jams the levers: they reset, the shelves slide back
+// and the key returns to the top.
 public class WoodshedPuzzle : MonoBehaviour
 {
     [SerializeField] private WoodshedLever[] levers;
@@ -20,6 +22,8 @@ public class WoodshedPuzzle : MonoBehaviour
 
     private bool[] state;
     private bool busy;
+    private Vector3 keyStart;
+    private bool hasKeyStart;
 
     public bool Solved { get; private set; }
 
@@ -27,6 +31,15 @@ public class WoodshedPuzzle : MonoBehaviour
     {
         state = new bool[levers.Length];
         Solved = PlayerPrefs.GetInt(solvedFlag) == 1;
+
+        ItemWorld key = FindKey();
+        if (key != null)
+        {
+            keyStart = key.transform.position;
+            hasKeyStart = true;
+            SetGrabbable(key, Solved);
+        }
+
         if (Solved)
         {
             for (int i = 0; i < state.Length; i++)
@@ -37,7 +50,6 @@ public class WoodshedPuzzle : MonoBehaviour
             {
                 shelf.gameObject.SetActive(false);
             }
-            ItemWorld key = FindKey();
             if (key != null)
             {
                 key.transform.position = new Vector3(key.transform.position.x, floorY, key.transform.position.z);
@@ -53,31 +65,50 @@ public class WoodshedPuzzle : MonoBehaviour
             return;
         }
 
-        for (int i = index - 1; i <= index + 1; i++)
-        {
-            if (i >= 0 && i < state.Length)
-            {
-                state[i] = !state[i];
-            }
-        }
+        state[index] = !state[index];
         Refresh();
+
+        if (state[index] != target[index])
+        {
+            StartCoroutine(Jam());
+            return;
+        }
 
         if (Matches(target))
         {
             Solved = true;
             PlayerPrefs.SetInt(solvedFlag, 1);
             PlayerPrefs.Save();
-            StartCoroutine(DropKey());
         }
-        else if (AllUp())
-        {
-            StartCoroutine(Jam());
-        }
+        StartCoroutine(DropKey(ShelvesOpen()));
     }
 
     public bool LeverUp(int index)
     {
         return state[index];
+    }
+
+    // spread the shelves evenly over the pulls the pattern needs (6 shelves, 3 levers to raise = 2 shelves a pull)
+    private int ShelvesOpen()
+    {
+        if (Matches(target))
+        {
+            return dropShelves.Length;
+        }
+        int needed = 0;
+        int done = 0;
+        for (int i = 0; i < state.Length; i++)
+        {
+            if (target[i])
+            {
+                needed++;
+                if (state[i])
+                {
+                    done++;
+                }
+            }
+        }
+        return needed == 0 ? dropShelves.Length : done * dropShelves.Length / needed;
     }
 
     private IEnumerator Jam()
@@ -104,14 +135,32 @@ public class WoodshedPuzzle : MonoBehaviour
             state[i] = false;
         }
         Refresh();
+
+        // shelves slide back in and the key goes back to the top
+        foreach (Transform shelf in dropShelves)
+        {
+            shelf.gameObject.SetActive(true);
+        }
+        ItemWorld key = FindKey();
+        if (key != null && hasKeyStart)
+        {
+            key.transform.position = keyStart;
+        }
         busy = false;
     }
 
-    private IEnumerator DropKey()
+    // open shelves from the top down until `open` are gone, dropping the key onto the next shelf each time
+    private IEnumerator DropKey(int open)
     {
+        busy = true;
         ItemWorld key = FindKey();
-        foreach (Transform shelf in dropShelves)
+        for (int s = 0; s < dropShelves.Length && s < open; s++)
         {
+            Transform shelf = dropShelves[s];
+            if (!shelf.gameObject.activeSelf)
+            {
+                continue;
+            }
             yield return new WaitForSeconds(shelfDelay);
             shelf.gameObject.SetActive(false);
             if (key != null)
@@ -127,6 +176,20 @@ public class WoodshedPuzzle : MonoBehaviour
                 }
                 key.transform.position = new Vector3(key.transform.position.x, nextY, key.transform.position.z);
             }
+        }
+        if (key != null && Solved)
+        {
+            SetGrabbable(key, true);
+        }
+        busy = false;
+    }
+
+    // the lower shelves are in reach, so the key can't be picked up until it's on the floor
+    private static void SetGrabbable(ItemWorld key, bool grabbable)
+    {
+        foreach (Collider2D c in key.GetComponents<Collider2D>())
+        {
+            c.enabled = grabbable;
         }
     }
 
@@ -155,18 +218,6 @@ public class WoodshedPuzzle : MonoBehaviour
         for (int i = 0; i < state.Length; i++)
         {
             if (state[i] != pattern[i])
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private bool AllUp()
-    {
-        foreach (bool up in state)
-        {
-            if (!up)
             {
                 return false;
             }

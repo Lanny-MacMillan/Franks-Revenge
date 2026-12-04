@@ -12,7 +12,7 @@ The two dudes are on a road trip when the bridge goes out, leaving them stranded
 - **Splash:** the Two Dudes logo fades in and builds, the dudes hop and high five (slap and flash), then it fades to the title. Any key skips.
 - **Intro:** NES-style story panels (the road trip, the bridge gone, the house, green smoke from the treehouse), ending on "They should have stayed in the car." Frank stays a surprise. Enter, Space or click for the next line, Esc skips the whole thing.
 - **Health:** 3 hearts. Getting hit knocks you back, flashes you red and gives you 1 second of invincibility.
-- **Dying:** **Try Again** sends you back to the car at the start of the World Map. You **keep your keys and items** (and anything you've unlocked or solved), but enemies come back, so you have to fight your way back. **Restart** from the pause menu wipes everything.
+- **Dying:** **Try Again** sends you back to the car at the start of the World Map. You **keep your keys and items** (and anything you've unlocked or solved), but enemies come back, so you have to fight your way back. **The Basement is a checkpoint:** die down there and Try Again starts you back at the bottom of the Basement stairs. **Restart** from the pause menu wipes everything.
 - **Danger outside:** walking off the broken bridge (far left) or falling under the map is instant death.
 
 ## Controls
@@ -22,12 +22,12 @@ The two dudes are on a road trip when the bridge goes out, leaving them stranded
 | Move | A / D or Left / Right |
 | Jump | Space (hold for higher, tap for a short hop) |
 | Throw salt | Left Ctrl / left mouse (a short arcing toss that lands about 1.5 units out; one every 0.3 s) |
-| Use door / talk / interact | Enter, Up arrow or W |
+| Use door / talk / interact | Enter, Up arrow or W (the house's front exit, an opening in the floor, is Down or S) |
 | Dialogue: next line | Enter or Space |
 | Dialogue: pick a choice | Number keys 1-9, or click |
 | Pause | Esc or P |
 
-In game, **Pause → Controls** shows all of these, plus the basement and battle controls. **Back** or Esc returns to the pause menu.
+In game, **Pause → Controls** shows all of these, plus the battle controls. The basement controls only appear there once you're in the Basement, so the switch to first person stays a surprise. **Back** or Esc returns to the pause menu.
 
 ---
 
@@ -110,11 +110,12 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
 - **Reward:** the Woodshed key drops, and the bedroom turns bloody.
 
 ### Woodshed levers
-- There are 4 levers on the shelves. **Pulling one flips it and the levers next to it.**
+- There are 4 levers on the shelves. Each one flips only itself. The scratches on the wall show the pattern.
 - **Goal:** Up, Down, Up, Up (left to right).
-- If all four end up Up, they jam and reset.
-- **Solution:** pull **Lever 1** and **Lever 3**, in either order.
-- **Reward:** the Bathroom key falls shelf by shelf to the floor.
+- **Each correct lever** drops the key two shelves, so you can see you're on the right track.
+- **A wrong pull** jams the levers: they reset, the shelves slide back and the key goes back to the top.
+- **Solution:** pull **Lever 1**, **Lever 3** and **Lever 4**, in any order.
+- **Reward:** the Bathroom key lands on the floor (it can't be grabbed until it does).
 
 ### Candy Dude (Bathroom, turn-based)
 - **Summoning him:** walk up to the mirror and say his name 3 times:
@@ -200,8 +201,8 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
 | Action | Key |
 |---|---|
 | Walk forward / back | W / S or Up / Down |
-| Turn | A / D, Left / Right, or the mouse |
-| Strafe (step sideways) | Q / E |
+| Turn | Q / E, Left / Right, or the mouse |
+| Strafe (step sideways) | A / D |
 | Throw salt | Left Ctrl, left mouse or Space |
 | Go back upstairs | Enter, facing the wooden door behind where you start |
 
@@ -218,7 +219,7 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
   - **30 salt hits.** It sways side to side so you have to keep aiming.
   - **Attacks:** spits globs of green goo (1, then 3 in a fan), and every 4th attack calls in 2 ghosts.
   - **Below half health** it gets angry: faster swaying, faster goo, 5-glob fans.
-  - **Tip:** strafe (Q / E) sideways through the gaps in the fan, and clear the ghosts when they show up.
+  - **Tip:** strafe (A / D) sideways through the gaps in the fan, and clear the ghosts when they show up.
 - **Kill or cure:**
   - **Normal salt** kills it. It burns itself out and leaves a scorched, empty baggie.
   - **With holy water** (from the fountain secret) your salt is blue. The bar becomes a **CURE** bar, and the green drains out of it until it's a harmless puff of smoke.
