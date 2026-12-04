@@ -6,6 +6,27 @@ public static class DevShortcuts
 {
     private static readonly string[] allProgress = { "kitchenDoor", "bedroomDoor", "woodshedDoor", "bathroomDoor", "treehouseDoor", "basementDoor", "cross", "bathroomCleared", "closetDemonDone", "closetDemonTalks", "woodshedSolved", "frankDefeated", "motorGear", "motorPlug", "motorBelt", "motorGearInstalled", "motorPlugInstalled", "motorBeltInstalled", "fountainFixed", "holyWater", "frankCured", "basementCleared", "stashCured", "blessedSaltNoticed" };
 
+    [MenuItem("Franks Revenge/Dev/Start At Woodshed Puzzle (fresh run)")]
+    private static void AtWoodshed()
+    {
+        Reset();
+        Set("woodshedDoor"); // only the key that opens the shed door
+        Done("Fresh run with just the Woodshed key. Starting Play at the woodshed door.");
+        PlayFromWorldMap("WoodShed");
+    }
+
+    // opens the World Map and presses Play, arriving at the door that leads to doorScene
+    private static void PlayFromWorldMap(string doorScene)
+    {
+        if (EditorApplication.isPlaying || !UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+        {
+            return;
+        }
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Level/Scenes/WorldMap.unity");
+        SessionState.SetString(DevStartAt.Key, doorScene);
+        EditorApplication.EnterPlaymode();
+    }
+
     [MenuItem("Franks Revenge/Dev/Start At Bathroom Fight (keys up to bathroom)")]
     private static void UpToBathroomFight()
     {

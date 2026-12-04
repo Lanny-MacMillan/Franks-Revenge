@@ -27,7 +27,7 @@ The two dudes are on a road trip when the bridge goes out, leaving them stranded
 | Dialogue: pick a choice | Number keys 1-9, or click |
 | Pause | Esc or P |
 
-In game, **Pause → Controls** shows all of these, plus the basement and battle controls. **Back** or Esc returns to the pause menu.
+In game, **Pause → Controls** shows all of these, plus the battle controls. The basement controls only appear there once you're in the Basement, so the switch to first person stays a surprise. **Back** or Esc returns to the pause menu.
 
 ---
 

@@ -1,48 +1,42 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+// faces the sprite the way it's actually moving (the art faces left).
+// used to flip only when passing the left/right waypoints, but ghosts whose path ends exactly on a
+// waypoint never passed it, so they walked right while still facing left.
 public class Direction : MonoBehaviour
 {
+    // no longer used for facing; kept so existing scene references stay valid
     public Transform leftWayPoint;
     public Transform rightWayPoint;
-    
-    Vector3 localScale;
-    bool movingRight = false;
-    Rigidbody2D rb;
+
+    private const float minStep = 0.0001f;
+
+    private Vector3 localScale;
+    private float lastX;
+
     void Start()
     {
         localScale = transform.localScale;
-        rb = GetComponent<Rigidbody2D>();
+        lastX = transform.position.x;
     }
 
-    void Update()
+    void LateUpdate()
     {
-
-        if (transform.position.x > rightWayPoint.position.x)
-            movingRight = false;
-
-        if (transform.position.x < leftWayPoint.position.x)
-            movingRight = true;
-
-        if (movingRight == true)
-            moveRight();
-
-        if (movingRight == false)
-            moveLeft();
-
+        float x = transform.position.x;
+        if (x > lastX + minStep)
+        {
+            Face(-1f); // moving right
+        }
+        else if (x < lastX - minStep)
+        {
+            Face(1f); // moving left
+        }
+        lastX = x;
     }
-    void moveRight()
+
+    private void Face(float sign)
     {
-        movingRight = true;
-        localScale.x = -1;
+        localScale.x = Mathf.Abs(localScale.x) * sign;
         transform.localScale = localScale;
     }
-    void moveLeft()
-    {
-        movingRight = false;
-        localScale.x = 1;
-        transform.localScale = localScale;
-    }
-
 }
