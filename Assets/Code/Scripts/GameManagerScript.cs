@@ -12,6 +12,7 @@ public class GameManagerScript : MonoBehaviour
 
     [SerializeField] private string firstLevelScene = "WorldMap";
     [SerializeField] private string titleScene = "TitleScreen";
+    [SerializeField] private string basementScene = "Basement";
 
     private static GameManagerScript instance;
     private static readonly string[] doorKeys = { "kitchenDoor", "bedroomDoor", "woodshedDoor", "bathroomDoor", "treehouseDoor", "basementDoor", "cross", "bathroomCleared", "closetDemonDone", "closetDemonTalks", "woodshedSolved", "frankDefeated", "motorGear", "motorPlug", "motorBelt", "motorGearInstalled", "motorPlugInstalled", "motorBeltInstalled", "fountainFixed", "holyWater", "frankCured", "basementCleared", "stashCured", "blessedSaltNoticed" };
@@ -76,9 +77,11 @@ public class GameManagerScript : MonoBehaviour
         Sound.Play("gameOver");
     }
 
-    // Game Over: keep your keys and items, start over at the car
+    // Game Over: keep your keys and items, start over at the car.
+    // The basement is a checkpoint: die down there and you start back at the bottom of the stairs.
     public void TryAgain()
     {
+        bool inBasement = SceneManager.GetActiveScene().name == basementScene;
         Time.timeScale = 1f;
         if (gameOverUI != null)
         {
@@ -91,8 +94,13 @@ public class GameManagerScript : MonoBehaviour
                 p.Revive();
             }
         }
-        World.BackToStart = true;
         SceneSwitch.prevScene = null; // don't arrive at a door
+        if (inBasement)
+        {
+            SceneManager.LoadScene(basementScene);
+            return;
+        }
+        World.BackToStart = true;
         SceneManager.LoadScene(firstLevelScene);
     }
 
