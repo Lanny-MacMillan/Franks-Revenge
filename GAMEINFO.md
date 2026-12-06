@@ -29,6 +29,18 @@ The two dudes are on a road trip when the bridge goes out, leaving them stranded
 
 In game, **Pause → Controls** shows all of these, plus the battle controls. The basement controls only appear there once you're in the Basement, so the switch to first person stays a surprise. **Back** or Esc returns to the pause menu.
 
+**HUD:** hearts top-left, and the items you're carrying (keys, the cross, motor pieces) in one row centred along the top of the screen. The row shrinks to fit when you carry a lot, and it hides in the Basement.
+
+### Cheat codes
+
+**Pause → Codes**, type a code, press Enter. Typing a code again turns its cheat back off. Cheats are saved between runs (Restart doesn't clear them).
+
+| Code | Cheat |
+|---|---|
+| `IDDQD` | **God Mode**: nothing hurts you, including the Candy Dude fight (falling off the bridge still kills you). Unlocking it sets off a rainbow explosion, and a rainbow GOD MODE tag sits in the top-right corner while it's on. |
+
+Add a code in `Cheats.cs` (`Codes`), saved under its own PlayerPrefs key.
+
 ---
 
 ## Key path
@@ -206,9 +218,9 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
 | Throw salt | Left Ctrl, left mouse or Space |
 | Go back upstairs | Enter, facing the wooden door behind where you start |
 
-- **The maze:** stone corridors, black past a few metres. Your hearts carry over, and getting hit flashes the screen red and shoves you back.
+- **The maze:** stone corridors, black past a few metres. Your hearts carry over, and getting hit flashes the screen red and shoves you back. For the next second you can't be hurt: the screen pulses red, and spit flies straight through you.
 - **Enemies:**
-  - **Ghosts:** drift toward you **through walls** once they've seen you. 2 salt hits.
+  - **Ghosts:** drift toward you **through walls** once they've seen you. 2 salt hits. Any still chasing you will follow you into the boss fight, so clear them or lose them on the way.
   - **Bats:** hang in the dark until they see you, then zig-zag in to bite and fly back up. You can only hit them while they're diving at you. 1 salt hit.
 - **Traps (all on timers):**
   - **Spikes:** a few pins poke up first as a warning, then the whole row comes out.
@@ -217,9 +229,10 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
 - **The boss, "The Stash":**
   - Whatever was in Frank's baggie: a giant green flame with a face, rising out of a torn baggie, in a room at the far end of the maze.
   - **30 salt hits.** It sways side to side so you have to keep aiming.
-  - **Attacks:** spits globs of green goo (1, then 3 in a fan), and every 4th attack calls in 2 ghosts.
+  - **Attacks:** spits globs of green goo (1, then 3 in a fan), and every 4th attack calls in 2 ghosts (skipped if 2 or more of its ghosts are still out). A glob only hits if it passes within 0.22 of you, about the size of the glob itself.
   - **Below half health** it gets angry: faster swaying, faster goo, 5-glob fans.
   - **Tip:** strafe (A / D) sideways through the gaps in the fan, and clear the ghosts when they show up.
+  - Once its health hits zero nothing can hurt you, and salt still in the air after you die doesn't count, so you can't get Game Over and the ending at once.
 - **Kill or cure:**
   - **Normal salt** kills it. It burns itself out and leaves a scorched, empty baggie.
   - **With holy water** (from the fountain secret) your salt is blue. The bar becomes a **CURE** bar, and the green drains out of it until it's a harmless puff of smoke.
@@ -357,6 +370,9 @@ Run them before merging: **Window → General → Test Runner → EditMode → R
 - **Pause and Controls:** the pause menu has a Controls button and a Back button, the Controls screen lists every action, and Controls / Back / unpause switch the right panels.
 - **Screens:** the pixel font isn't wiped on build and has every regular character, and Game Over dims the whole screen.
 - **Title scream:** coming from the splash, the title shows first and screams a beat later; quitting to the title is quiet.
+- **Screen sizes:** the HUD and menus laid out at 11 real screen sizes (16:9 from 720p to 4K, 21:9 and 32:9 ultrawide, 16:10, Surface 3:2, 4:3, 5:4). The item bar hugs the top, is centred, never covers the hearts or the GOD MODE tag, and stays on one row with 1, 7 or 12 items; the pause buttons (Codes included), Controls, Codes, Game Over and dialogue box all fit on screen.
+- **Stash fight fixes:** a glob passing 0.35 to the side misses and one to the face hits, globs pass through you while you're invincible (and the screen pulses red), nothing hurts you once it's beaten, and salt landing after you die doesn't start the ending. The item bar hides in the Basement and comes back upstairs.
+- **Cheat codes:** IDDQD toggles God Mode (wrong codes do nothing), typing it in Pause → Codes sets off the rainbow and shows the tag, God Mode stops damage, and cheats are backed up with your save during tests.
 
 **Coverage:** the tests run about 53% of the game's code (`Assets/Code`). To check it: Window → Analysis → Code Coverage, tick *Enable Code Coverage*, then run the tests; the report lands in `CodeCoverage/` (ignored by git). Coverage needs the editor in Debug mode (the bug icon, bottom right).
 
