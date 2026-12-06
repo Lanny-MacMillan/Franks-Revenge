@@ -23,6 +23,10 @@ public class PlayerHealth : MonoBehaviour
     public Color hurtColor = new Color(1f, 0.35f, 0.35f, 1f);
 
     private bool invincible;
+
+    // the few seconds after a hit when nothing can hurt you
+    public bool Invincible => invincible;
+    public float InvincibleLeft { get; private set; }
     private RigidbodyConstraints2D aliveConstraints = RigidbodyConstraints2D.FreezeRotation;
 
     // Start is called before the first frame update
@@ -39,7 +43,7 @@ public class PlayerHealth : MonoBehaviour
     // knocks the player away from hitFrom
     public void TakeDamage(int amount, Vector2 hitFrom)
     {
-        if (isDead || invincible)
+        if (isDead || invincible || Cheats.GodMode)
         {
             return;
         }
@@ -66,6 +70,7 @@ public class PlayerHealth : MonoBehaviour
     }
 
     // used by the death zone
+    // falling off the world still counts in God Mode, or you'd fall forever
     public void Kill()
     {
         if (isDead)
@@ -103,6 +108,7 @@ public class PlayerHealth : MonoBehaviour
         float timer = 0f;
         while (timer < invincibleTime && !isDead)
         {
+            InvincibleLeft = invincibleTime - timer;
             if (playerChar != null)
             {
                 playerChar.color = (Mathf.FloorToInt(timer / 0.1f) % 2 == 0) ? hurtColor : Color.white;
@@ -115,6 +121,7 @@ public class PlayerHealth : MonoBehaviour
             playerChar.color = Color.white;
         }
         invincible = false;
+        InvincibleLeft = 0f;
     }
 
     private void GameOver()
@@ -146,6 +153,7 @@ public class PlayerHealth : MonoBehaviour
         StopAllCoroutines();
         isDead = false;
         invincible = false;
+        InvincibleLeft = 0f;
         health = maxHealth;
         if (playerChar != null)
         {

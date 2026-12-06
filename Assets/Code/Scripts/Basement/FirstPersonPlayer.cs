@@ -16,6 +16,9 @@ public class FirstPersonPlayer : MonoBehaviour
     public PlayerHealth Health { get; private set; }
     public bool Moving { get; private set; }
 
+    // false while dead, during the invincible moment after a hit, once the boss is beaten, or in God Mode
+    public bool CanBeHurt => Health != null && !Health.isDead && !Health.Invincible && !Cheats.GodMode && !BasementEnding.Active && !BasementBoss.Defeated;
+
     private SpriteRenderer body2D;
     private PlayerMovement move2D;
     private Rigidbody2D rb2D;
@@ -95,7 +98,7 @@ public class FirstPersonPlayer : MonoBehaviour
     // lose a heart and get shoved away from whatever hit you
     public void Hurt(Vector3 from)
     {
-        if (Health == null || Health.isDead || BasementEnding.Active)
+        if (!CanBeHurt)
         {
             return;
         }

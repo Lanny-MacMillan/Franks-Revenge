@@ -37,6 +37,12 @@ public class BasementEnding : MonoBehaviour
 
     public void Play(bool cured)
     {
+        // Game Over already won the race
+        FirstPersonPlayer p = FirstPersonPlayer.Instance;
+        if (p != null && p.Health != null && p.Health.isDead)
+        {
+            return;
+        }
         if (!Playing)
         {
             Playing = true;

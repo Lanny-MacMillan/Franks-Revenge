@@ -36,6 +36,14 @@ public class BasementBoss : BasementEnemy
     private Coroutine fight;
     private readonly System.Collections.Generic.List<GameObject> summoned = new System.Collections.Generic.List<GameObject>();
 
+    // set the moment its health hits zero: from then on nothing can hurt you, so you can't die during its death throes
+    public static bool Defeated { get; private set; }
+
+    private void Awake()
+    {
+        Defeated = false;
+    }
+
     private void Start()
     {
         health = maxHealth;
@@ -158,6 +166,12 @@ public class BasementBoss : BasementEnemy
         {
             return !done;
         }
+        // salt still in the air when you die doesn't count, or you'd get Game Over and the ending at once
+        FirstPersonPlayer p = FirstPersonPlayer.Instance;
+        if (p != null && p.Health != null && p.Health.isDead)
+        {
+            return true;
+        }
         health--;
         flash = 1f;
         if (curing)
@@ -167,6 +181,7 @@ public class BasementBoss : BasementEnemy
         UpdateBar();
         if (health <= 0)
         {
+            Defeated = true;
             StartCoroutine(curing ? Cured() : Die());
         }
         return true;

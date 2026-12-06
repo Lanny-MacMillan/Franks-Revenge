@@ -123,6 +123,11 @@ public class FighterStats : MonoBehaviour, IComparable
     // impactDelay lines the reaction up with the projectile or swing actually landing
     public void ReceiveDamage(float damage, float impactDelay)
     {
+        // God Mode covers the Candy Dude fight too: its hits on you count as misses
+        if (CompareTag("Hero") && Cheats.GodMode)
+        {
+            damage = Mathf.Min(damage, 0f);
+        }
         if (damage > 0)
         {
             StartCoroutine(HitReaction(impactDelay));
