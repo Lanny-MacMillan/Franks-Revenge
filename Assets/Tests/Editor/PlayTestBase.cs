@@ -63,6 +63,11 @@ public abstract class PlayTestBase
         {
             PlayerPrefs.SetInt(key, 0);
         }
+        // and with cheats off, so your own God Mode doesn't make every hit miss
+        foreach (string key in Cheats.Keys)
+        {
+            PlayerPrefs.SetInt(key, 0);
+        }
         PlayerPrefs.Save();
 
         if (!SessionState.GetBool(NoMobsBackup + ".set", false))

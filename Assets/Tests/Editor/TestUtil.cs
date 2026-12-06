@@ -125,6 +125,10 @@ public static class SaveGuard
         {
             keys.Add(k);
         }
+        foreach (string k in Cheats.Keys)
+        {
+            keys.Add(k);
+        }
         return keys;
     }
 
