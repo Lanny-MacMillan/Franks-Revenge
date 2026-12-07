@@ -129,7 +129,7 @@ public class TitleScreenMenu : MonoBehaviour
         }
         easySelected = easy;
         Label(normalButton).text = easy ? "NORMAL" : "> NORMAL <";
-        Label(easyButton).text = KidMode.Crayon(easy ? "> easy <" : "easy");
+        Label(easyButton).text = easy ? "> EASY <" : "EASY"; // looks just like Normal: the baby stuff is a surprise
         if (EventSystem.current != null)
         {
             EventSystem.current.SetSelectedGameObject((easy ? easyButton : normalButton).gameObject);
@@ -150,12 +150,6 @@ public class TitleScreenMenu : MonoBehaviour
         }
         normalButton = Copy(startButton, NormalButtonName, () => Choose(false));
         easyButton = Copy(quitButton, EasyButtonName, () => Choose(true));
-        TMP_Text easyLabel = Label(easyButton);
-        if (KidMode.Font != null)
-        {
-            KidMode.SwapFont(easyLabel, KidMode.Font);
-        }
-        KidButton.Make(easyButton); // full crayon colours, and it grows when you're on it
 
         prompt = Instantiate(Label(startButton), startButton.transform.parent);
         prompt.name = "PickPrompt";

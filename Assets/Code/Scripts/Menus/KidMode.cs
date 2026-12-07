@@ -12,6 +12,11 @@ public class KidMode : MonoBehaviour
 {
     public const string FontPath = "Fonts/Schoolbell SDF";
     public const string TagText = "easy mode :)";
+    // the pixel font is chunky, so crayon text is drawn a bit bigger than letter-for-letter, and bold.
+    // (Menu words are already big and tightly stacked, so they stay letter-for-letter.)
+    public const float KidScale = 1.15f;
+    // screen titles in crayon (time out!, how 2 play, Oopsie!) are long and have dangling letters, so a bit smaller
+    public const float TitleScale = 0.85f;
     public const string TitleScene = "TitleScreen";
     public const string SplashScene = "CreatedBy";
 
@@ -195,7 +200,8 @@ public class KidMode : MonoBehaviour
     public static void SwapFont(TMP_Text t, TMP_FontAsset to)
     {
         TMP_FontAsset from = t.font;
-        float k = SizeFactor(from, to);
+        float k = SizeFactor(from, to) * KidScale;
+        t.fontStyle |= FontStyles.Bold;
         float advance = from != null ? Line(from) + t.lineSpacing / 100f : Line(to);
         t.font = to;
         t.fontSize *= k;
@@ -214,10 +220,19 @@ public class KidMode : MonoBehaviour
             return false;
         }
         kidded.Add(t);
+        t.fontSize /= KidScale;
+        t.fontSizeMin /= KidScale;
+        t.fontSizeMax /= KidScale;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.overflowMode = TextOverflowModes.Overflow;
         t.text = Crayon(kid);
         Button button = t.GetComponentInParent<Button>(true);
+        if (button == null)
+        {
+            t.fontSize *= TitleScale;
+            t.fontSizeMin *= TitleScale;
+            t.fontSizeMax *= TitleScale;
+        }
         if (button != null)
         {
             KidButton.Make(button); // full colour, and grows when it's the one you're on
