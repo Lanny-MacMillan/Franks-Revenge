@@ -68,6 +68,7 @@ public abstract class PlayTestBase
         {
             PlayerPrefs.SetInt(key, 0);
         }
+        PlayerPrefs.SetInt(Difficulty.Key, 0); // Normal unless the test says otherwise
         PlayerPrefs.Save();
 
         if (!SessionState.GetBool(NoMobsBackup + ".set", false))
@@ -138,6 +139,7 @@ public abstract class PlayTestBase
     [UnityTearDown]
     public IEnumerator PutEverythingBack()
     {
+        Difficulty.Roll = () => Random.value;
         if (Application.isPlaying)
         {
             AudioListener.volume = 1f;

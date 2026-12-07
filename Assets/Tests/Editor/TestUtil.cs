@@ -129,6 +129,7 @@ public static class SaveGuard
         {
             keys.Add(k);
         }
+        keys.Add(Difficulty.Key);
         return keys;
     }
 

@@ -92,6 +92,30 @@ public class ScreenSizeTests
     }
 
     [Test]
+    public void EasyModeTagFitsAndStaysClear([ValueSource(nameof(AllScreens))] Vector2Int screen)
+    {
+        WithCanvases(screen, canvases =>
+        {
+            Rect bar = Union(ItemSlots(canvases, 12, screen));
+            GodModeFx fx = GodModeFx.Ensure();
+            RectTransform kidTag = KidMode.BuildTagForTests(out GameObject kidRoot);
+            try
+            {
+                Rect god = Layout(fx.GetComponent<Canvas>(), screen, () => ScreenRect(GodModeFx.TagRect));
+                Rect kid = Layout(kidRoot.GetComponent<Canvas>(), screen, () => ScreenRect(kidTag));
+                AssertOnScreen(kid, screen, "easy mode tag");
+                Assert.IsFalse(bar.Overlaps(kid), "item bar " + bar + " covers the easy mode tag " + kid);
+                Assert.IsFalse(god.Overlaps(kid), "GOD MODE " + god + " and easy mode " + kid + " tags overlap");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(fx.gameObject);
+                UnityEngine.Object.DestroyImmediate(kidRoot);
+            }
+        });
+    }
+
+    [Test]
     public void ItemBarHidesInTheBasementOnly()
     {
         Assert.IsFalse(UI_Inventory.ShowsIn("Basement"));
