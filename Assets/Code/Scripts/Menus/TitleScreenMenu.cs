@@ -153,8 +153,7 @@ public class TitleScreenMenu : MonoBehaviour
         TMP_Text easyLabel = Label(easyButton);
         if (KidMode.Font != null)
         {
-            easyLabel.font = KidMode.Font;
-            easyLabel.fontSize *= KidMode.SizeBoost;
+            KidMode.SwapFont(easyLabel, KidMode.Font);
         }
         KidButton.Make(easyButton); // full crayon colours, and it grows when you're on it
 

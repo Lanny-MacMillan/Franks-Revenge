@@ -115,11 +115,12 @@ public class DifficultyTests : PlayTestBase
         {
             var t = go.GetComponent<TextMeshProUGUI>();
             t.text = "QUIT TO TITLE";
+            TMP_FontAsset before = t.font;
             float size = t.fontSize;
             Assert.IsTrue(KidMode.Apply(t));
             Assert.IsNotNull(KidMode.Font, "the crayon font is missing from Resources");
             Assert.AreEqual(KidMode.Font, t.font);
-            Assert.Greater(t.fontSize, size);
+            Assert.AreEqual(size * KidMode.SizeFactor(before, KidMode.Font), t.fontSize, 0.01f, "letters as tall as they were");
             Assert.AreEqual("nap time", Plain(t.text));
             Assert.IsFalse(KidMode.Apply(t), "only once");
 
@@ -219,6 +220,33 @@ public class DifficultyTests : PlayTestBase
             k.OnPointerEnter(null);
             Assert.IsTrue(k.Highlighted, "hovering counts as picked");
             Assert.Greater(KidButton.Grow, 1.1f, "and it should visibly grow");
+        }
+        finally
+        {
+            Object.DestroyImmediate(go);
+        }
+    }
+
+    [Test]
+    public void CrayonTextKeepsTheSameLetterHeightAndLineSpacing()
+    {
+        var pixel = UnityEditor.AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/PressStart2P/PressStart2P SDF.asset");
+        var go = new GameObject("Story", typeof(RectTransform), typeof(TextMeshProUGUI));
+        try
+        {
+            var t = go.GetComponent<TextMeshProUGUI>();
+            t.font = pixel;
+            t.fontSize = 22f;
+            t.lineSpacing = 30f;
+            float capBefore = 22f * pixel.faceInfo.capLine / pixel.faceInfo.pointSize;
+            float lineBefore = 22f * (pixel.faceInfo.lineHeight / pixel.faceInfo.pointSize + 0.30f);
+
+            KidMode.SwapFont(t, KidMode.Font);
+            TMP_FontAsset kid = KidMode.Font;
+            float capAfter = t.fontSize * kid.faceInfo.capLine / kid.faceInfo.pointSize;
+            float lineAfter = t.fontSize * (kid.faceInfo.lineHeight / kid.faceInfo.pointSize + t.lineSpacing / 100f);
+            Assert.AreEqual(capBefore, capAfter, 0.05f, "capital letters as tall as the pixel font's");
+            Assert.AreEqual(lineBefore, lineAfter, 0.05f, "lines just as far apart, so text boxes and the credits keep their shape");
         }
         finally
         {

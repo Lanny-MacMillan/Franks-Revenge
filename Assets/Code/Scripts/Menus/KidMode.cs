@@ -14,8 +14,7 @@ public class KidMode : MonoBehaviour
     public const string TagText = "easy mode :)";
     public const string TitleScene = "TitleScreen";
     public const string SplashScene = "CreatedBy";
-    public const float SizeBoost = 1.35f; // menu words: the crayon font draws smaller than the pixel font
-    public const float FontBoost = 1.15f; // everything else (dialogue, story, lists): a little bigger, still fits its box
+
 
     // what a menu says → what it says in Easy mode
     public static readonly Dictionary<string, string> Words = new Dictionary<string, string>
@@ -67,6 +66,13 @@ public class KidMode : MonoBehaviour
     // text already turned into crayon / already in the crayon font, so nothing is done twice
     private static readonly HashSet<TMP_Text> kidded = new HashSet<TMP_Text>();
     private static readonly HashSet<TMP_Text> fonted = new HashSet<TMP_Text>();
+    private static readonly HashSet<TMP_Text> excluded = new HashSet<TMP_Text>();
+
+    // text that keeps its own look in Easy mode (the gold GOD MODE)
+    public static void Exclude(TMP_Text t)
+    {
+        excluded.Add(t);
+    }
 
     // any line of text written in crayon, whatever it says
     public static string Crayon(string text)
@@ -117,11 +123,20 @@ public class KidMode : MonoBehaviour
         {
             return;
         }
+        // text that already colours some of its words (the credits' job titles) gets crayon on just those words;
+        // the rest (the names) stays as it was
+        bool onlyTagged = t.text.IndexOf("<color", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        Color32 plain = t.color;
         bool changed = false;
         for (int i = 0; i < info.characterCount; i++)
         {
             TMP_CharacterInfo ch = info.characterInfo[i];
-            if (!ch.isVisible)
+            // pictures inside text (the credits' portraits) keep their own colours
+            if (!ch.isVisible || ch.elementType == TMP_TextElementType.Sprite)
+            {
+                continue;
+            }
+            if (onlyTagged && ch.color.r == plain.r && ch.color.g == plain.g && ch.color.b == plain.b)
             {
                 continue;
             }
@@ -146,28 +161,59 @@ public class KidMode : MonoBehaviour
     // every bit of text in Easy mode is written in crayon
     public static void ApplyFont(TMP_Text t)
     {
-        if (t == null || Font == null || fonted.Contains(t))
+        if (t == null || Font == null || fonted.Contains(t) || excluded.Contains(t))
         {
             return;
         }
         fonted.Add(t);
-        t.font = Font;
-        t.fontSize *= FontBoost;
-        t.fontSizeMax *= FontBoost;
+        SwapFont(t, Font);
+    }
+
+    // how tall capital letters are, and how far apart lines are, for each em of point size
+    private static float Cap(TMP_FontAsset f)
+    {
+        return f.faceInfo.capLine / f.faceInfo.pointSize;
+    }
+
+    private static float Line(TMP_FontAsset f)
+    {
+        return f.faceInfo.lineHeight / f.faceInfo.pointSize;
+    }
+
+    // the size change that makes `to` letters as tall as `from` letters at the same point size
+    public static float SizeFactor(TMP_FontAsset from, TMP_FontAsset to)
+    {
+        if (from == null || to == null || Cap(to) <= 0f || Cap(from) <= 0f)
+        {
+            return 1f;
+        }
+        return Mathf.Clamp(Cap(from) / Cap(to), 0.6f, 2.5f);
+    }
+
+    // swaps the font but keeps the look of the layout: letters the same height and lines the same distance apart,
+    // so text boxes, lists and credits keep the shape they have in Normal
+    public static void SwapFont(TMP_Text t, TMP_FontAsset to)
+    {
+        TMP_FontAsset from = t.font;
+        float k = SizeFactor(from, to);
+        float advance = from != null ? Line(from) + t.lineSpacing / 100f : Line(to);
+        t.font = to;
+        t.fontSize *= k;
+        t.fontSizeMin *= k;
+        t.fontSizeMax *= k;
+        t.lineSpacing = (advance / k - Line(to)) * 100f;
+        t.paragraphSpacing /= k;
     }
 
     // and the menu words we know become rainbow baby talk: one line, no grey button box behind them
     public static bool Apply(TMP_Text t)
     {
         ApplyFont(t);
-        if (t == null || kidded.Contains(t) || !Words.TryGetValue(t.text.Trim().ToUpperInvariant(), out string kid))
+        if (t == null || excluded.Contains(t) || kidded.Contains(t) || !Words.TryGetValue(t.text.Trim().ToUpperInvariant(), out string kid))
         {
             return false;
         }
         kidded.Add(t);
-        float boost = SizeBoost / (Font != null ? FontBoost : 1f);
-        t.fontSize *= boost;
-        t.fontSizeMax *= boost;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.overflowMode = TextOverflowModes.Overflow;
         t.text = Crayon(kid);

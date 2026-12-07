@@ -172,7 +172,8 @@ public class PauseMenu : MonoBehaviour
         codesPanel.name = CodesPanelName;
         foreach (TMP_Text t in codesPanel.GetComponentsInChildren<TMP_Text>(true))
         {
-            if (t.GetComponentInParent<Button>() != null)
+            // (the panel is inactive here, so look through inactive parents too, or Back gets renamed CODES)
+            if (t.GetComponentInParent<Button>(true) != null)
             {
                 continue;
             }
