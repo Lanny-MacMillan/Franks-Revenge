@@ -40,7 +40,7 @@ In game, **Pause → Controls** shows all of these, plus the battle controls. Th
 
 | Code | Cheat |
 |---|---|
-| `IDDQD` | **God Mode**: nothing hurts you, including the Candy Dude fight (falling off the bridge still kills you). Unlocking it sets off a rainbow explosion, and a rainbow GOD MODE tag sits in the top-right corner while it's on. |
+| `IDDQD` | **God Mode**: you still get hit (knockback, red flash, the invincible second) but never lose a heart, everywhere including the basement and the Candy Dude fight (falling off the bridge still kills you). Unlocking it slams a huge gold GOD MODE onto the screen (God of War gold with a blood-red edge), with a boom, a screen shake and three waves of rainbow confetti. A gold GOD MODE tag shines in the top-right corner while it's on, and Easy mode's crayon never touches it. |
 
 Add a code in `Cheats.cs` (`Codes`), saved under its own PlayerPrefs key.
 
