@@ -54,6 +54,9 @@ public class CheatCodeTests : PlayTestBase
 
         menu.ShowCodes();
         Assert.IsTrue(menu.CodesOpen);
+        GameObject codes = FindInactive(PauseMenu.CodesPanelName);
+        var back = codes.GetComponentInChildren<UnityEngine.UI.Button>(true).GetComponentInChildren<TMPro.TMP_Text>(true);
+        Assert.AreEqual("BACK", back.text, "the Codes screen's button goes back, it isn't another CODES");
         Assert.AreEqual(Cheats.Result.On, menu.SubmitCode("IDDQD"));
         yield return null;
         Assert.IsTrue(GodModeFx.Bursting, "unlocking should set off the rainbow");
@@ -65,6 +68,8 @@ public class CheatCodeTests : PlayTestBase
         int hp = p.health;
         p.TakeDamage(1, Vector2.zero);
         Assert.AreEqual(hp, p.health, "God Mode: no damage");
+        Assert.IsTrue(p.Invincible, "but the hit still lands: knockback, flash and the invincible second");
+        yield return Seconds(p.invincibleTime + 0.1f);
 
         menu.ShowCodes();
         Assert.AreEqual(Cheats.Result.Off, menu.SubmitCode("IDDQD"));

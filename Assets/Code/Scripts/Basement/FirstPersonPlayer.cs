@@ -16,8 +16,9 @@ public class FirstPersonPlayer : MonoBehaviour
     public PlayerHealth Health { get; private set; }
     public bool Moving { get; private set; }
 
-    // false while dead, during the invincible moment after a hit, once the boss is beaten, or in God Mode
-    public bool CanBeHurt => Health != null && !Health.isDead && !Health.Invincible && !Cheats.GodMode && !BasementEnding.Active && !BasementBoss.Defeated;
+    // false while dead, during the invincible moment after a hit, or once the boss is beaten.
+    // (God Mode still gets hit, it just never loses a heart.)
+    public bool CanBeHurt => Health != null && !Health.isDead && !Health.Invincible && !BasementEnding.Active && !BasementBoss.Defeated;
 
     private SpriteRenderer body2D;
     private PlayerMovement move2D;
@@ -102,9 +103,9 @@ public class FirstPersonPlayer : MonoBehaviour
         {
             return;
         }
-        int before = Health.health;
+        float before = Health.LastHitTime;
         Health.TakeDamage(1, Vector2.zero);
-        if (Health.health < before)
+        if (Health.LastHitTime != before)
         {
             Vector3 away = transform.position - from;
             away.y = 0f;

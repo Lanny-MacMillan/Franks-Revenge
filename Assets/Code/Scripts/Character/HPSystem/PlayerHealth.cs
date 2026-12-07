@@ -27,6 +27,9 @@ public class PlayerHealth : MonoBehaviour
     // the few seconds after a hit when nothing can hurt you
     public bool Invincible => invincible;
     public float InvincibleLeft { get; private set; }
+
+    // when something last landed a hit on you, heart lost or not (first person flashes the screen on it)
+    public float LastHitTime { get; private set; } = -1f;
     private RigidbodyConstraints2D aliveConstraints = RigidbodyConstraints2D.FreezeRotation;
 
     // Start is called before the first frame update
@@ -43,10 +46,17 @@ public class PlayerHealth : MonoBehaviour
     // knocks the player away from hitFrom
     public void TakeDamage(int amount, Vector2 hitFrom)
     {
-        if (isDead || invincible || Cheats.GodMode)
+        if (isDead || invincible)
         {
             return;
         }
+        // God Mode: the hit lands (knockback, flash, the invincible second) but no heart is lost
+        if (Cheats.GodMode)
+        {
+            Graze(hitFrom, "hurt");
+            return;
+        }
+        LastHitTime = Time.time;
 
         health -= amount;
         if (health <= 0)
@@ -72,28 +82,29 @@ public class PlayerHealth : MonoBehaviour
     // a bat bite: in Easy only every second one costs a heart, the others just knock you back
     public void TakeBatBite(Vector2 hitFrom)
     {
-        if (isDead || invincible || Cheats.GodMode)
+        if (isDead || invincible)
         {
             return;
         }
-        if (Difficulty.BatBiteHurts())
+        if (Cheats.GodMode || !Difficulty.BatBiteHurts())
         {
-            TakeDamage(1, hitFrom);
+            Graze(hitFrom, Cheats.GodMode ? "hurt" : "batFlap");
         }
         else
         {
-            Graze(hitFrom);
+            TakeDamage(1, hitFrom);
         }
     }
 
     // knocked back and briefly invincible like a hit, but no heart lost
-    public void Graze(Vector2 hitFrom)
+    public void Graze(Vector2 hitFrom, string sound = "batFlap")
     {
         if (isDead || invincible)
         {
             return;
         }
-        Sound.Play("batFlap");
+        LastHitTime = Time.time;
+        Sound.Play(sound);
         float direction = transform.position.x >= hitFrom.x ? 1f : -1f;
         if (playerMovement != null && playerMovement.isActiveAndEnabled)
         {

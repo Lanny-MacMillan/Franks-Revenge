@@ -20,6 +20,7 @@ public class FirstPersonSalt : MonoBehaviour
     private float throwTimer = 99f;
     private bool thrown;
     private int lastHealth = -1;
+    private float lastHit = -1f;
     private float flash;
 
     private void Start()
@@ -65,11 +66,13 @@ public class FirstPersonSalt : MonoBehaviour
 
         if (health != null)
         {
-            if (lastHealth >= 0 && health.health < lastHealth)
+            // a heart lost, or a hit that landed without costing one (God Mode, Easy bats)
+            if ((lastHealth >= 0 && health.health < lastHealth) || health.LastHitTime != lastHit)
             {
                 flash = 1f;
             }
             lastHealth = health.health;
+            lastHit = health.LastHitTime;
         }
         flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime * 2.5f);
         // then a soft red pulse for as long as you can't be hurt again, so you know spit will pass through you
