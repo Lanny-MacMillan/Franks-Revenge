@@ -120,7 +120,9 @@ public class DifficultyTests : PlayTestBase
             Assert.IsTrue(KidMode.Apply(t));
             Assert.IsNotNull(KidMode.Font, "the crayon font is missing from Resources");
             Assert.AreEqual(KidMode.Font, t.font);
-            Assert.AreEqual(size * KidMode.SizeFactor(before, KidMode.Font), t.fontSize, 0.01f, "letters as tall as they were");
+            // a title (not on a button): letter-for-letter, then a little smaller so it doesn't crowd the screen
+            Assert.AreEqual(size * KidMode.SizeFactor(before, KidMode.Font) * KidMode.TitleScale, t.fontSize, 0.01f, "title sized from the letters it replaced");
+            Assert.IsTrue((t.fontStyle & FontStyles.Bold) != 0, "bold, to match the chunky pixel font");
             Assert.AreEqual("nap time", Plain(t.text));
             Assert.IsFalse(KidMode.Apply(t), "only once");
 
@@ -245,7 +247,7 @@ public class DifficultyTests : PlayTestBase
             TMP_FontAsset kid = KidMode.Font;
             float capAfter = t.fontSize * kid.faceInfo.capLine / kid.faceInfo.pointSize;
             float lineAfter = t.fontSize * (kid.faceInfo.lineHeight / kid.faceInfo.pointSize + t.lineSpacing / 100f);
-            Assert.AreEqual(capBefore, capAfter, 0.05f, "capital letters as tall as the pixel font's");
+            Assert.AreEqual(capBefore * KidMode.KidScale, capAfter, 0.05f, "capital letters a little taller than the pixel font's");
             Assert.AreEqual(lineBefore, lineAfter, 0.05f, "lines just as far apart, so text boxes and the credits keep their shape");
         }
         finally

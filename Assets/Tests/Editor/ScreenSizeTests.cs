@@ -128,15 +128,16 @@ public class ScreenSizeTests
     // ---------- menus ----------
 
     [Test]
-    public void PauseMenuButtonsFitAndDontOverlap([ValueSource(nameof(AllScreens))] Vector2Int screen)
+    public void PauseMenuButtonsFitAndDontOverlap([ValueSource(nameof(AllScreens))] Vector2Int screen, [Values(false, true)] bool easy)
     {
         WithCanvases(screen, canvases =>
         {
             Canvas pause = canvases.First(c => c.name == "PauseCanvas");
             GameObject panel = Find(pause.transform, "PausePanel");
             AddCodes(pause);
+            Kid(pause, easy);
             // the buttons' boxes overlap a little by design (100 tall, 80 apart), so compare the words on them
-            Rect[] labels = Layout(pause, screen, () => panel.GetComponentsInChildren<Button>(true).Select(b => TextRect(b.GetComponentInChildren<TMP_Text>(true))).ToArray());
+            Rect[] labels = Layout(pause, screen, () => panel.GetComponentsInChildren<Button>(true).Select(b => Letters(b.GetComponentInChildren<TMP_Text>(true))).ToArray());
             Assert.GreaterOrEqual(labels.Length, 5, "Resume, Controls, Codes, Restart and Quit");
             foreach (Rect r in labels)
             {
@@ -153,12 +154,13 @@ public class ScreenSizeTests
     }
 
     [Test]
-    public void ControlsAndCodesScreensFit([ValueSource(nameof(AllScreens))] Vector2Int screen)
+    public void ControlsAndCodesScreensFit([ValueSource(nameof(AllScreens))] Vector2Int screen, [Values(false, true)] bool easy)
     {
         WithCanvases(screen, canvases =>
         {
             Canvas pause = canvases.First(c => c.name == "PauseCanvas");
             AddCodes(pause);
+            Kid(pause, easy);
             foreach (string name in new[] { "ControlsPanel", PauseMenu.CodesPanelName })
             {
                 GameObject panel = Find(pause.transform, name);
@@ -168,27 +170,31 @@ public class ScreenSizeTests
                 {
                     AssertOnScreen(r, screen, name);
                 }
+                // the title, the list and the button mustn't pile on top of each other
+                AssertNoOverlaps(Layout(pause, screen, () => Blocks(panel)), name);
             }
         });
     }
 
     [Test]
-    public void GameOverFits([ValueSource(nameof(AllScreens))] Vector2Int screen)
+    public void GameOverFits([ValueSource(nameof(AllScreens))] Vector2Int screen, [Values(false, true)] bool easy)
     {
         WithCanvases(screen, canvases =>
         {
             Canvas over = canvases.First(c => c.name == "CanvasGameOver");
             GameObject screenPanel = Find(over.transform, "GameOverScreen");
             screenPanel.SetActive(true);
+            Kid(over, easy);
             foreach (Rect r in Layout(over, screen, () => Visible(screenPanel)))
             {
                 AssertOnScreen(r, screen, "Game Over");
             }
+            AssertNoOverlaps(Layout(over, screen, () => Blocks(screenPanel)), "Game Over");
         });
     }
 
     [Test]
-    public void DialogueBoxFits([ValueSource(nameof(AllScreens))] Vector2Int screen)
+    public void DialogueBoxFits([ValueSource(nameof(AllScreens))] Vector2Int screen, [Values(false, true)] bool easy)
     {
         WithCanvases(screen, canvases =>
         {
@@ -197,6 +203,12 @@ public class ScreenSizeTests
             {
                 t.gameObject.SetActive(true);
             }
+            TMP_Text line = dialogue.GetComponentsInChildren<TMP_Text>(true).First(t => t.text == "Dialogue Text");
+            line.text = LongestDialogueLine();
+            Kid(dialogue, easy);
+            Layout(dialogue, screen, () => 0);
+            Assert.LessOrEqual(line.GetPreferredValues(line.text, line.rectTransform.rect.width, 0f).y, line.rectTransform.rect.height * 1.02f,
+                "the longest dialogue line spills out of the box (" + (easy ? "Easy" : "Normal") + ")");
             foreach (Rect r in Layout(dialogue, screen, () => dialogue.GetComponentsInChildren<Image>(true).Where(i => i.enabled && i.color.a > 0f).Select(i => ScreenRect(i.rectTransform)).ToArray()))
             {
                 AssertOnScreen(r, screen, "dialogue box");
@@ -204,7 +216,122 @@ public class ScreenSizeTests
         });
     }
 
+    // ---------- intro, outro and credits ----------
+
+    [Test]
+    public void StoryLinesFitTheirBox([ValueSource(nameof(AllScreens))] Vector2Int screen, [Values(false, true)] bool easy, [Values("Intro", "Outro")] string sceneName)
+    {
+        WithStory(sceneName, (story, canvas, text) =>
+        {
+            Kid(canvas, easy);
+            foreach (StoryScene.Panel panel in TestUtil.Field<StoryScene.Panel[]>(typeof(StoryScene), "panels", story))
+            {
+                foreach (string l in panel.lines)
+                {
+                    text.text = l;
+                    Layout(canvas, screen, () => 0);
+                    float need = text.GetPreferredValues(l, text.rectTransform.rect.width, 0f).y;
+                    Assert.LessOrEqual(need, text.rectTransform.rect.height * 1.02f, "\"" + l + "\" spills out of the story box (" + (easy ? "Easy" : "Normal") + ")");
+                    AssertOnScreen(Letters(text), screen, "story text \"" + l + "\"");
+                }
+            }
+        });
+    }
+
+    [Test]
+    public void CreditsFitTheScreenWidth([ValueSource(nameof(AllScreens))] Vector2Int screen, [Values(false, true)] bool easy)
+    {
+        WithStory("Outro", (story, canvas, text) =>
+        {
+            var credits = (RectTransform)Find(canvas.transform, TestUtil.Field<RectTransform>(typeof(StoryScene), "credits", story).name).transform;
+            credits.gameObject.SetActive(true);
+            TMP_Text c = credits.GetComponent<TMP_Text>();
+            Kid(canvas, easy);
+            Layout(canvas, screen, () => 0);
+            float widest = c.GetPreferredValues(c.text, float.PositiveInfinity, float.PositiveInfinity).x;
+            Assert.LessOrEqual(widest, c.rectTransform.rect.width * 1.02f, "a credits line is wider than its box (" + (easy ? "Easy" : "Normal") + ")");
+            Rect r = Letters(c);
+            Assert.IsTrue(r.xMin >= -1f && r.xMax <= screen.x + 1f, "credits run off the side: " + r);
+        });
+    }
+
     // ---------- the layout machinery ----------
+
+    // Easy mode: every text on this canvas goes crayon, exactly as the game does it
+    private static void Kid(Canvas c, bool easy)
+    {
+        if (!easy)
+        {
+            return;
+        }
+        foreach (TMP_Text t in c.GetComponentsInChildren<TMP_Text>(true))
+        {
+            KidMode.Apply(t);
+        }
+    }
+
+    // the longest line any Ink dialogue says
+    private static string LongestDialogueLine()
+    {
+        string longest = "";
+        foreach (string f in System.IO.Directory.GetFiles("Assets", "*.ink", System.IO.SearchOption.AllDirectories))
+        {
+            foreach (string raw in System.IO.File.ReadAllLines(f))
+            {
+                string l = raw.Trim();
+                if (l.Length == 0 || "=~-*+#/{}<>(".IndexOf(l[0]) >= 0 || l.StartsWith("VAR") || l.StartsWith("INCLUDE") || l.StartsWith("EXTERNAL"))
+                {
+                    continue;
+                }
+                l = System.Text.RegularExpressions.Regex.Replace(l, @"#.*$|->.*$", "").Trim();
+                if (l.Length > longest.Length)
+                {
+                    longest = l;
+                }
+            }
+        }
+        return longest;
+    }
+
+    // the story scene's canvas, copied into a preview scene, with the copy of its typing text
+    private static void WithStory(string sceneName, Action<StoryScene, Canvas, TextMeshProUGUI> check)
+    {
+        TestUtil.WithScene(TestUtil.ScenesDir + sceneName + ".unity", scene =>
+        {
+            StoryScene story = TestUtil.InScene<StoryScene>(scene).First();
+            var original = TestUtil.Field<TextMeshProUGUI>(typeof(StoryScene), "text", story);
+            Canvas root = original.GetComponentInParent<Canvas>(true).rootCanvas;
+            Scene scratch = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                GameObject copy = UnityEngine.Object.Instantiate(root.gameObject);
+                SceneManager.MoveGameObjectToScene(copy, scratch);
+                var text = (TextMeshProUGUI)copy.GetComponentsInChildren<TextMeshProUGUI>(true).First(t => t.name == original.name);
+                check(story, copy.GetComponent<Canvas>(), text);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scratch);
+            }
+        });
+    }
+
+    // the separate pieces on a screen (title, text blocks, buttons), measured by where their letters are
+    private static Rect[] Blocks(GameObject panel)
+    {
+        return panel.GetComponentsInChildren<TMP_Text>(true).Where(t => !string.IsNullOrWhiteSpace(t.text) && t.gameObject.activeInHierarchy).Select(t => Letters(t)).ToArray();
+    }
+
+    private static void AssertNoOverlaps(Rect[] rects, string what)
+    {
+        for (int i = 0; i < rects.Length; i++)
+        {
+            for (int j = i + 1; j < rects.Length; j++)
+            {
+                Assert.IsFalse(Shrink(rects[i]).Overlaps(Shrink(rects[j])), what + ": text overlaps: " + rects[i] + " / " + rects[j]);
+            }
+        }
+    }
 
     // copies every top-level canvas in WorldMap into a throwaway preview scene, runs the check, then drops the copies
     private static void WithCanvases(Vector2Int screen, Action<List<Canvas>> check)
@@ -313,9 +440,57 @@ public class ScreenSizeTests
     private static Rect[] Visible(GameObject panel)
     {
         var rects = new List<Rect>();
-        rects.AddRange(panel.GetComponentsInChildren<Button>(true).Select(b => TextRect(b.GetComponentInChildren<TMP_Text>(true))));
-        rects.AddRange(panel.GetComponentsInChildren<TMP_Text>(true).Where(t => t.GetComponentInParent<Button>(true) == null && !string.IsNullOrWhiteSpace(t.text)).Select(t => TextRect(t)));
+        rects.AddRange(panel.GetComponentsInChildren<Button>(true).Select(b => Letters(b.GetComponentInChildren<TMP_Text>(true))));
+        rects.AddRange(panel.GetComponentsInChildren<TMP_Text>(true).Where(t => t.GetComponentInParent<Button>(true) == null && !string.IsNullOrWhiteSpace(t.text)).Select(t => Letters(t)));
         return rects.ToArray();
+    }
+
+    // where the letters actually are: built from each letter's own box. Falls back to the size the words need,
+    // placed by the text's alignment, if the letters can't be built
+    private static Rect Letters(TMP_Text t)
+    {
+        bool wasActive = t.gameObject.activeInHierarchy;
+        var turnedOn = new List<GameObject>();
+        for (Transform x = t.transform; x != null && !wasActive; x = x.parent)
+        {
+            if (!x.gameObject.activeSelf)
+            {
+                x.gameObject.SetActive(true);
+                turnedOn.Add(x.gameObject);
+            }
+        }
+        try
+        {
+            t.ForceMeshUpdate(true, true);
+            TMP_TextInfo info = t.textInfo;
+            bool any = false;
+            Vector3 lo = Vector3.positiveInfinity, hi = Vector3.negativeInfinity;
+            for (int i = 0; info != null && i < info.characterCount; i++)
+            {
+                TMP_CharacterInfo ch = info.characterInfo[i];
+                if (!ch.isVisible)
+                {
+                    continue;
+                }
+                any = true;
+                lo = Vector3.Min(lo, Vector3.Min(ch.bottomLeft, ch.topRight));
+                hi = Vector3.Max(hi, Vector3.Max(ch.bottomLeft, ch.topRight));
+            }
+            if (!any)
+            {
+                return TextRect(t);
+            }
+            Vector3 a = t.transform.TransformPoint(lo);
+            Vector3 b = t.transform.TransformPoint(hi);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+        finally
+        {
+            foreach (GameObject g in turnedOn)
+            {
+                g.SetActive(false);
+            }
+        }
     }
 
     // where the letters actually are, not the (often oversized) box around them
@@ -325,8 +500,17 @@ public class ScreenSizeTests
         Rect box = t.rectTransform.rect;
         Vector2 need = t.GetPreferredValues(t.text, box.width, 0f);
         need = Vector2.Min(need, box.size);
-        Vector3 min = t.transform.TransformPoint(box.center - need / 2f);
-        Vector3 max = t.transform.TransformPoint(box.center + need / 2f);
+        // put the words where the text's alignment puts them in its box
+        float x = box.center.x, y = box.center.y;
+        HorizontalAlignmentOptions h = t.horizontalAlignment;
+        VerticalAlignmentOptions v = t.verticalAlignment;
+        if (h == HorizontalAlignmentOptions.Left || h == HorizontalAlignmentOptions.Justified || h == HorizontalAlignmentOptions.Flush) x = box.xMin + need.x / 2f;
+        else if (h == HorizontalAlignmentOptions.Right) x = box.xMax - need.x / 2f;
+        if (v == VerticalAlignmentOptions.Top || v == VerticalAlignmentOptions.Capline) y = box.yMax - need.y / 2f;
+        else if (v == VerticalAlignmentOptions.Bottom || v == VerticalAlignmentOptions.Baseline) y = box.yMin + need.y / 2f;
+        Vector2 c = new Vector2(x, y);
+        Vector3 min = t.transform.TransformPoint(c - need / 2f);
+        Vector3 max = t.transform.TransformPoint(c + need / 2f);
         return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
