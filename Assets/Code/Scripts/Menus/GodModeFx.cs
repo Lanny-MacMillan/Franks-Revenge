@@ -10,7 +10,10 @@ public class GodModeFx : MonoBehaviour
 {
     public const string TagText = "GOD MODE";
     public const int Sparks = 90;
-    public const float BurstTime = 2.6f;
+    public const float BurstTime = 2.6f; // at least; it stretches to last as long as its sound
+
+    private float burstLength = BurstTime;
+    public static float BurstLength => instance != null ? instance.burstLength : BurstTime;
 
     private static GodModeFx instance;
 
@@ -60,7 +63,8 @@ public class GodModeFx : MonoBehaviour
         }
     }
 
-    public static void Celebrate()
+    // the rainbow explosion with big wobbling words: GOD MODE by default, or anything else (Easy mode's "good job buddy!")
+    public static void Celebrate(string words = TagText, string sound = "keyPickup", TMP_FontAsset font = null)
     {
         if (!Application.isPlaying)
         {
@@ -68,8 +72,16 @@ public class GodModeFx : MonoBehaviour
         }
         GodModeFx fx = Ensure();
         fx.UseMenuFont();
-        fx.Burst();
+        if (font != null)
+        {
+            fx.banner.font = font;
+        }
+        fx.bannerWords = words;
+        fx.Burst(sound);
     }
+
+    public static string BannerWords => instance != null ? instance.bannerWords : null;
+    private string bannerWords = TagText;
 
     // the corner tag, for the screen-size tests
     public static RectTransform TagRect => Ensure().tag.rectTransform;
@@ -135,7 +147,7 @@ public class GodModeFx : MonoBehaviour
         return text;
     }
 
-    private void Burst()
+    private void Burst(string sound)
     {
         foreach (Spark s in sparks)
         {
@@ -165,7 +177,8 @@ public class GodModeFx : MonoBehaviour
         banner.transform.SetAsLastSibling();
         banner.gameObject.SetActive(true);
         burstAge = 0f;
-        Sound.Play("keyPickup");
+        // a voice line (Easy's "good job buddy!") keeps the party going until it's finished talking
+        burstLength = Mathf.Max(BurstTime, Sound.Play(sound) + 0.3f);
     }
 
     private void Update()
@@ -182,7 +195,7 @@ public class GodModeFx : MonoBehaviour
 
         float dt = Time.unscaledDeltaTime;
         burstAge += dt;
-        float k = burstAge / BurstTime;
+        float k = burstAge / burstLength;
         foreach (Spark s in sparks)
         {
             s.rt.anchoredPosition += s.velocity * dt * (1f - k);
@@ -196,7 +209,7 @@ public class GodModeFx : MonoBehaviour
         float pop = burstAge < 0.25f ? Mathf.Lerp(3f, 1f, burstAge / 0.25f) : 1f + Mathf.Sin(burstAge * 10f) * 0.05f;
         banner.rectTransform.localScale = Vector3.one * pop;
         banner.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(burstAge * 7f) * 6f);
-        banner.text = Rainbow(TagText, now, Mathf.Clamp01(2f - 2f * k));
+        banner.text = Rainbow(bannerWords, now, Mathf.Clamp01(2f - 2f * k));
 
         if (k >= 1f)
         {
