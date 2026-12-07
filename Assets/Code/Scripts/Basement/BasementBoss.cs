@@ -261,6 +261,7 @@ public class BasementBoss : BasementEnemy
 
     private void Finish(bool cured)
     {
+        Difficulty.BossBeaten();
         PlayerPrefs.SetInt("basementCleared", 1);
         PlayerPrefs.SetInt("stashCured", cured ? 1 : 0);
         PlayerPrefs.Save();

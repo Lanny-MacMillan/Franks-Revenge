@@ -145,6 +145,7 @@ public class FighterStats : MonoBehaviour, IComparable
             }
             if (CompareTag("Enemy"))
             {
+                Difficulty.BossBeaten();
                 Invoke(nameof(PostBathroomScene), 2);
 
             }

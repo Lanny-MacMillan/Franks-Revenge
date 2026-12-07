@@ -112,6 +112,24 @@ public class FirstPersonPlayer : MonoBehaviour
         }
     }
 
+    // a bat bite: in Easy only every second one costs a heart, the others just shove you back
+    public void BatBite(Vector3 from)
+    {
+        if (!CanBeHurt)
+        {
+            return;
+        }
+        if (Difficulty.BatBiteHurts())
+        {
+            Hurt(from);
+            return;
+        }
+        Health.Graze(Vector2.zero);
+        Vector3 away = transform.position - from;
+        away.y = 0f;
+        push = (away.sqrMagnitude < 0.01f ? -transform.forward : away.normalized) * 6f;
+    }
+
     // slide along walls by moving each axis on its own
     private void Walk(Vector3 delta)
     {

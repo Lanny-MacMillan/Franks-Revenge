@@ -124,6 +124,7 @@ public class GameManagerScript : MonoBehaviour
     private void EndRun(string nextScene)
     {
         Time.timeScale = 1f;
+        Difficulty.ResetBatBites();
 
         foreach (string key in doorKeys)
         {

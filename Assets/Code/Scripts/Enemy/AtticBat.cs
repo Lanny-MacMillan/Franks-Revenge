@@ -85,7 +85,7 @@ public class AtticBat : MonoBehaviour
             body.sprite = flyFrames[(int)(t / 0.08f) % flyFrames.Length];
             if (Touching())
             {
-                player.TakeDamage(1, transform.position);
+                player.TakeBatBite(transform.position);
             }
             yield return null;
         }

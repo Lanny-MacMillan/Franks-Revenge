@@ -69,6 +69,39 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(HurtFlash());
     }
 
+    // a bat bite: in Easy only every second one costs a heart, the others just knock you back
+    public void TakeBatBite(Vector2 hitFrom)
+    {
+        if (isDead || invincible || Cheats.GodMode)
+        {
+            return;
+        }
+        if (Difficulty.BatBiteHurts())
+        {
+            TakeDamage(1, hitFrom);
+        }
+        else
+        {
+            Graze(hitFrom);
+        }
+    }
+
+    // knocked back and briefly invincible like a hit, but no heart lost
+    public void Graze(Vector2 hitFrom)
+    {
+        if (isDead || invincible)
+        {
+            return;
+        }
+        Sound.Play("batFlap");
+        float direction = transform.position.x >= hitFrom.x ? 1f : -1f;
+        if (playerMovement != null && playerMovement.isActiveAndEnabled)
+        {
+            playerMovement.Knockback(new Vector2(knockbackForce.x * direction, knockbackForce.y), knockbackTime);
+        }
+        StartCoroutine(HurtFlash());
+    }
+
     // used by the death zone
     // falling off the world still counts in God Mode, or you'd fall forever
     public void Kill()
