@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 // Esc or P. Lives on the GameManager so it travels between scenes with it.
 public class PauseMenu : MonoBehaviour
@@ -19,13 +20,34 @@ public class PauseMenu : MonoBehaviour
     private TMP_Text controlsText;
     private string allControls;
 
+    // Pause > Codes: built from copies of the Controls button and screen, so it looks like the rest of the menu
+    public const string CodesButtonName = "CODESButton";
+    public const string CodesPanelName = "CodesPanel";
+    public const string CodesTitle = "CODES";
+    private GameObject codesPanel;
+    private TMP_Text codesText;
+    private string typed = "";
+    private string codeMessage = "";
+
+    public bool CodesOpen => codesPanel != null && codesPanel.activeSelf;
+
     private void Start()
     {
+        BuildCodes();
         SetPaused(false);
     }
 
     private void Update()
     {
+        if (CodesOpen)
+        {
+            TypeCode();
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                HideCodes();
+            }
+            return;
+        }
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
         {
             if (IsPaused && controlsPanel != null && controlsPanel.activeSelf)
@@ -105,6 +127,150 @@ public class PauseMenu : MonoBehaviour
         return end < 0 ? all.Substring(0, start).TrimEnd() + "\n" : all.Substring(0, start) + all.Substring(end);
     }
 
+    private void BuildCodes()
+    {
+        if (pausePanel == null || controlsPanel == null)
+        {
+            return;
+        }
+        Button controls = null;
+        foreach (Button b in pausePanel.GetComponentsInChildren<Button>(true))
+        {
+            if (b.name == "CONTROLSButton")
+            {
+                controls = b;
+            }
+        }
+        if (controls == null)
+        {
+            return;
+        }
+        Cheats.Font = controls.GetComponentInChildren<TMP_Text>(true).font;
+        GodModeFx.Refresh();
+
+        // a CODES button under CONTROLS, nudging the ones below it down a slot
+        var controlsRect = (RectTransform)controls.transform;
+        float slot = 80f;
+        foreach (Button b in pausePanel.GetComponentsInChildren<Button>(true))
+        {
+            var r = (RectTransform)b.transform;
+            if (r.parent == controlsRect.parent && r.anchoredPosition.y < controlsRect.anchoredPosition.y - 1f)
+            {
+                r.anchoredPosition -= new Vector2(0f, slot);
+            }
+        }
+        Button codes = Instantiate(controls, controlsRect.parent);
+        codes.name = CodesButtonName;
+        codes.transform.SetSiblingIndex(controls.transform.GetSiblingIndex() + 1);
+        ((RectTransform)codes.transform).anchoredPosition = controlsRect.anchoredPosition - new Vector2(0f, slot);
+        codes.GetComponentInChildren<TMP_Text>(true).text = CodesTitle;
+        codes.onClick = new Button.ButtonClickedEvent();
+        codes.onClick.AddListener(ShowCodes);
+
+        // the Codes screen: the Controls screen with its list swapped for what you've typed
+        codesPanel = Instantiate(controlsPanel, controlsPanel.transform.parent);
+        codesPanel.name = CodesPanelName;
+        foreach (TMP_Text t in codesPanel.GetComponentsInChildren<TMP_Text>(true))
+        {
+            // (the panel is inactive here, so look through inactive parents too, or Back gets renamed CODES)
+            if (t.GetComponentInParent<Button>(true) != null)
+            {
+                continue;
+            }
+            if (t.text.Contains(BasementHeading))
+            {
+                codesText = t;
+                t.alignment = TextAlignmentOptions.Center;
+            }
+            else
+            {
+                t.text = CodesTitle;
+            }
+        }
+        foreach (Button b in codesPanel.GetComponentsInChildren<Button>(true))
+        {
+            b.onClick = new Button.ButtonClickedEvent();
+            b.onClick.AddListener(HideCodes);
+        }
+        codesPanel.SetActive(false);
+    }
+
+    public void ShowCodes()
+    {
+        Sound.Play("menuSelect");
+        pausePanel.SetActive(false);
+        typed = "";
+        codeMessage = "";
+        RefreshCodesText();
+        codesPanel.SetActive(true);
+    }
+
+    public void HideCodes()
+    {
+        Sound.Play("menuSelect");
+        codesPanel.SetActive(false);
+        pausePanel.SetActive(true);
+    }
+
+    // letters and numbers type, Backspace rubs out, Enter tries the code
+    private void TypeCode()
+    {
+        foreach (char c in Input.inputString)
+        {
+            if (c == '\b')
+            {
+                if (typed.Length > 0)
+                {
+                    typed = typed.Substring(0, typed.Length - 1);
+                }
+            }
+            else if (c == '\n' || c == '\r')
+            {
+                SubmitCode(typed);
+            }
+            else if (char.IsLetterOrDigit(c) && typed.Length < Cheats.MaxCodeLength)
+            {
+                typed += char.ToUpperInvariant(c);
+                codeMessage = "";
+                Sound.Play("dialogueBlip");
+            }
+        }
+        RefreshCodesText();
+    }
+
+    public Cheats.Result SubmitCode(string code)
+    {
+        Cheats.Result result = Cheats.Enter(code);
+        typed = "";
+        if (result == Cheats.Result.On)
+        {
+            codeMessage = "<color=#FFD700>GOD MODE UNLOCKED</color>";
+            GodModeFx.Celebrate();
+        }
+        else if (result == Cheats.Result.Off)
+        {
+            codeMessage = "<color=#9a9a9a>GOD MODE OFF</color>";
+            Sound.Play("menuSelect");
+        }
+        else
+        {
+            codeMessage = "<color=#F80000>NOPE</color>";
+            Sound.Play("doorLocked");
+        }
+        RefreshCodesText();
+        return result;
+    }
+
+    private void RefreshCodesText()
+    {
+        if (codesText == null)
+        {
+            return;
+        }
+        string cursor = Mathf.FloorToInt(Time.unscaledTime * 2f) % 2 == 0 ? "_" : " ";
+        codesText.text = "TYPE A CODE, THEN ENTER\n\n<size=150%>" + typed + cursor + "</size>\n\n" + codeMessage;
+    }
+
     public void HideControls()
     {
         Sound.Play("menuSelect");
@@ -137,6 +303,10 @@ public class PauseMenu : MonoBehaviour
         if (controlsPanel != null)
         {
             controlsPanel.SetActive(false);
+        }
+        if (codesPanel != null)
+        {
+            codesPanel.SetActive(false);
         }
     }
 

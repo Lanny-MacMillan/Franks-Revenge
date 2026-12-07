@@ -103,7 +103,12 @@ public static class DevShortcuts
     private static void ResetProgress()
     {
         Reset();
-        Done("All keys and progress cleared.");
+        // cheats too (God Mode); the Start At shortcuts leave them alone so you can keep God Mode while testing
+        foreach (string key in Cheats.Keys)
+        {
+            PlayerPrefs.DeleteKey(key);
+        }
+        Done("All keys, progress and cheats cleared.");
     }
 
     private static void Reset()

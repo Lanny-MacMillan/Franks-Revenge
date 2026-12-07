@@ -23,6 +23,13 @@ public class PlayerHealth : MonoBehaviour
     public Color hurtColor = new Color(1f, 0.35f, 0.35f, 1f);
 
     private bool invincible;
+
+    // the few seconds after a hit when nothing can hurt you
+    public bool Invincible => invincible;
+    public float InvincibleLeft { get; private set; }
+
+    // when something last landed a hit on you, heart lost or not (first person flashes the screen on it)
+    public float LastHitTime { get; private set; } = -1f;
     private RigidbodyConstraints2D aliveConstraints = RigidbodyConstraints2D.FreezeRotation;
 
     // Start is called before the first frame update
@@ -43,6 +50,13 @@ public class PlayerHealth : MonoBehaviour
         {
             return;
         }
+        // God Mode: the hit lands (knockback, flash, the invincible second) but no heart is lost
+        if (Cheats.GodMode)
+        {
+            Graze(hitFrom, "hurt");
+            return;
+        }
+        LastHitTime = Time.time;
 
         health -= amount;
         if (health <= 0)
@@ -65,7 +79,42 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(HurtFlash());
     }
 
+    // a bat bite: in Easy only every second one costs a heart, the others just knock you back
+    public void TakeBatBite(Vector2 hitFrom)
+    {
+        if (isDead || invincible)
+        {
+            return;
+        }
+        if (Cheats.GodMode || !Difficulty.BatBiteHurts())
+        {
+            Graze(hitFrom, Cheats.GodMode ? "hurt" : "batFlap");
+        }
+        else
+        {
+            TakeDamage(1, hitFrom);
+        }
+    }
+
+    // knocked back and briefly invincible like a hit, but no heart lost
+    public void Graze(Vector2 hitFrom, string sound = "batFlap")
+    {
+        if (isDead || invincible)
+        {
+            return;
+        }
+        LastHitTime = Time.time;
+        Sound.Play(sound);
+        float direction = transform.position.x >= hitFrom.x ? 1f : -1f;
+        if (playerMovement != null && playerMovement.isActiveAndEnabled)
+        {
+            playerMovement.Knockback(new Vector2(knockbackForce.x * direction, knockbackForce.y), knockbackTime);
+        }
+        StartCoroutine(HurtFlash());
+    }
+
     // used by the death zone
+    // falling off the world still counts in God Mode, or you'd fall forever
     public void Kill()
     {
         if (isDead)
@@ -103,6 +152,7 @@ public class PlayerHealth : MonoBehaviour
         float timer = 0f;
         while (timer < invincibleTime && !isDead)
         {
+            InvincibleLeft = invincibleTime - timer;
             if (playerChar != null)
             {
                 playerChar.color = (Mathf.FloorToInt(timer / 0.1f) % 2 == 0) ? hurtColor : Color.white;
@@ -115,6 +165,7 @@ public class PlayerHealth : MonoBehaviour
             playerChar.color = Color.white;
         }
         invincible = false;
+        InvincibleLeft = 0f;
     }
 
     private void GameOver()
@@ -146,6 +197,7 @@ public class PlayerHealth : MonoBehaviour
         StopAllCoroutines();
         isDead = false;
         invincible = false;
+        InvincibleLeft = 0f;
         health = maxHealth;
         if (playerChar != null)
         {

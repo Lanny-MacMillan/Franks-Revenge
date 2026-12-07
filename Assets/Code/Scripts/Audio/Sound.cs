@@ -90,16 +90,17 @@ public class Sound : MonoBehaviour
         }
     }
 
-    public static void Play(string key, float volumeScale = 1f, float pitch = 1f)
+    // returns how long the clip it picked lasts, in seconds (0 if nothing played)
+    public static float Play(string key, float volumeScale = 1f, float pitch = 1f)
     {
         if (instance == null)
         {
-            return;
+            return 0f;
         }
         SoundBank.Effect e = instance.bank.FindEffect(key);
         if (e == null || e.clips == null || e.clips.Length == 0)
         {
-            return;
+            return 0f;
         }
         AudioSource s = instance.sfxSources[instance.nextSfx];
         instance.nextSfx = (instance.nextSfx + 1) % instance.sfxSources.Length;
@@ -107,6 +108,7 @@ public class Sound : MonoBehaviour
         s.clip = e.clips[Random.Range(0, e.clips.Length)];
         s.volume = e.volume * volumeScale * SfxVolume;
         s.Play();
+        return s.clip != null ? s.clip.length / Mathf.Max(0.01f, Mathf.Abs(s.pitch)) : 0f;
     }
 
     // boss fights, Game Over and the ending swap the track until the next scene or SceneMusic()

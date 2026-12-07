@@ -9,6 +9,9 @@ Spoiler guide: the key path, where everything is, how each fight works, and the 
 The two dudes are on a road trip when the bridge goes out, leaving them stranded at a haunted property: a house, a woodshed, a treehouse and a graveyard. Frank is up in the Treehouse, possessed, and he's the final boss.
 
 - **Start:** CreatedBy → Title → **Intro** → Character Select → **WorldMap**. You start at the far left next to the car, by the broken bridge.
+- **Difficulty:** START GAME asks **NORMAL** or **EASY** (both look the same, so Easy's baby treatment is a surprise) ("PICK ONE. NO TAKE-BACKS."; Up/Down or click, Enter, Esc to go back). It's locked for the whole run. Restart keeps it, and you pick again after quitting to the title.
+  - **Easy:** every ghost you kill has a 50% chance to drop a heart (basement ghosts too), bats take two bites to cost a heart (the first just knocks you back), and beating Candy Dude, Frank or the Stash refills your hearts. After the credits, instead of Candy Dude's scare you get a rainbow and a big crayon "good job buddy!" (a recorded voice clip, `Audio/Voice/goodJobBuddy.wav`, the `goodJobBuddy` sound; add more clips to that sound and one plays at random).
+  - **Easy also treats you like a little kid:** the menus switch to crayon handwriting, every letter a different crayon colour and a bit crooked, in baby talk (Paused → "time out!", Restart → "start over", Quit → "nap time", Game Over → "oopsie!", Try Again → "try again buddy!", the Stash's bar → "stinky fire", Frank's → "grumpy frank"). An "easy mode :)" tag sits top-right the whole run. Dialogue, the controls list and the codes screen stay normal so they're readable. The words live in `KidMode.cs` (`Words`).
 - **Splash:** the Two Dudes logo fades in and builds, the dudes hop and high five (slap and flash), then it fades to the title. Any key skips.
 - **Intro:** NES-style story panels (the road trip, the bridge gone, the house, green smoke from the treehouse), ending on "They should have stayed in the car." Frank stays a surprise. Enter, Space or click for the next line, Esc skips the whole thing.
 - **Health:** 3 hearts. Getting hit knocks you back, flashes you red and gives you 1 second of invincibility.
@@ -28,6 +31,18 @@ The two dudes are on a road trip when the bridge goes out, leaving them stranded
 | Pause | Esc or P |
 
 In game, **Pause → Controls** shows all of these, plus the battle controls. The basement controls only appear there once you're in the Basement, so the switch to first person stays a surprise. **Back** or Esc returns to the pause menu.
+
+**HUD:** hearts top-left, and the items you're carrying (keys, the cross, motor pieces) in one row centred along the top of the screen. The row shrinks to fit when you carry a lot, and it hides in the Basement.
+
+### Cheat codes
+
+**Pause → Codes**, type a code, press Enter. Typing a code again turns its cheat back off. Cheats are saved between runs (Restart doesn't clear them).
+
+| Code | Cheat |
+|---|---|
+| `IDDQD` | **God Mode**: you still get hit (knockback, red flash, the invincible second) but never lose a heart, everywhere including the basement and the Candy Dude fight (falling off the bridge still kills you). Unlocking it slams a huge gold GOD MODE onto the screen (God of War gold with a blood-red edge), with a boom, a screen shake and three waves of rainbow confetti. A gold GOD MODE tag shines in the top-right corner while it's on, and Easy mode's crayon never touches it. |
+
+Add a code in `Cheats.cs` (`Codes`), saved under its own PlayerPrefs key.
 
 ---
 
@@ -206,9 +221,9 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
 | Throw salt | Left Ctrl, left mouse or Space |
 | Go back upstairs | Enter, facing the wooden door behind where you start |
 
-- **The maze:** stone corridors, black past a few metres. Your hearts carry over, and getting hit flashes the screen red and shoves you back.
+- **The maze:** stone corridors, black past a few metres. Your hearts carry over, and getting hit flashes the screen red and shoves you back. For the next second you can't be hurt: the screen pulses red, and spit flies straight through you.
 - **Enemies:**
-  - **Ghosts:** drift toward you **through walls** once they've seen you. 2 salt hits.
+  - **Ghosts:** drift toward you **through walls** once they've seen you. 2 salt hits. Any still chasing you will follow you into the boss fight, so clear them or lose them on the way.
   - **Bats:** hang in the dark until they see you, then zig-zag in to bite and fly back up. You can only hit them while they're diving at you. 1 salt hit.
 - **Traps (all on timers):**
   - **Spikes:** a few pins poke up first as a warning, then the whole row comes out.
@@ -217,9 +232,10 @@ Saved progress flags (PlayerPrefs): `kitchenDoor`, `bedroomDoor`, `woodshedDoor`
 - **The boss, "The Stash":**
   - Whatever was in Frank's baggie: a giant green flame with a face, rising out of a torn baggie, in a room at the far end of the maze.
   - **30 salt hits.** It sways side to side so you have to keep aiming.
-  - **Attacks:** spits globs of green goo (1, then 3 in a fan), and every 4th attack calls in 2 ghosts.
+  - **Attacks:** spits globs of green goo (1, then 3 in a fan), and every 4th attack calls in 2 ghosts (skipped if 2 or more of its ghosts are still out). A glob only hits if it passes within 0.22 of you, about the size of the glob itself.
   - **Below half health** it gets angry: faster swaying, faster goo, 5-glob fans.
   - **Tip:** strafe (A / D) sideways through the gaps in the fan, and clear the ghosts when they show up.
+  - Once its health hits zero nothing can hurt you, and salt still in the air after you die doesn't count, so you can't get Game Over and the ending at once.
 - **Kill or cure:**
   - **Normal salt** kills it. It burns itself out and leaves a scorched, empty baggie.
   - **With holy water** (from the fountain secret) your salt is blue. The bar becomes a **CURE** bar, and the green drains out of it until it's a harmless puff of smoke.
@@ -297,6 +313,7 @@ We want everything in the game to be our own. Until it is, these stand-ins keep 
 | Asset | Where it's used | Source |
 |---|---|---|
 | Press Start 2P font | Menus, dialogue, HUD text | Free font (Google Fonts) |
+| Schoolbell font (Font Diner) | Easy mode's crayon menus | Free font (Google Fonts, Apache 2.0, licence in `Fonts/Schoolbell`) |
 | TextMesh Pro default resources | Text rendering | Unity |
 | `texBasementStone`, `texBasementBars`, `texBasementFloor`, `texBasementCeiling`, `texBasementDoor` | Basement maze walls, barred walls, floor, ceiling and the door upstairs | Cut from SideScroll Worlds Castle Pack (Szadi art) |
 | `sprSpikes_*` | Basement spike traps | Pixel Side-Scroller Animated Puzzle Elements (Thomas Feichtmeir "Cyangmou") |
@@ -357,6 +374,10 @@ Run them before merging: **Window → General → Test Runner → EditMode → R
 - **Pause and Controls:** the pause menu has a Controls button and a Back button, the Controls screen lists every action, and Controls / Back / unpause switch the right panels.
 - **Screens:** the pixel font isn't wiped on build and has every regular character, and Game Over dims the whole screen.
 - **Title scream:** coming from the splash, the title shows first and screams a beat later; quitting to the title is quiet.
+- **Screen sizes:** the HUD, menus, intro, outro and credits laid out at 11 real screen sizes (16:9 from 720p to 4K, 21:9 and 32:9 ultrawide, 16:10, Surface 3:2, 4:3, 5:4), in both Normal and Easy (crayon). The item bar hugs the top, is centred, never covers the hearts or the GOD MODE / easy mode tags, and stays on one row with 1, 7 or 12 items; pause buttons (Codes included) fit without overlapping; the Controls and Codes screens, Game Over and the dialogue box fit with nothing piled on top of anything else; the longest dialogue line fits its box; every intro and outro line fits its box and stays on screen; credits fit the screen width. Measured by where the letters actually are, not their (often oversized) boxes.
+- **Stash fight fixes:** a glob passing 0.35 to the side misses and one to the face hits, globs pass through you while you're invincible (and the screen pulses red), nothing hurts you once it's beaten, and salt landing after you die doesn't start the ending. The item bar hides in the Basement and comes back upstairs.
+- **Difficulty:** bats take two bites per heart in Easy (2D and basement), hearts drop half the time in Easy and never in Normal (2D and basement ghosts, and you can pick them up), beating Candy Dude refills your hearts in Easy only, Start asks Normal or Easy before starting, Restart keeps the difficulty, only the title screen can set it, Easy menus are in crayon baby talk (one line, no grey box behind the buttons) while Normal ones aren't, all text uses the crayon font in Easy, and Easy ends with "good job buddy!" instead of the scare. The easy mode tag fits every screen without covering the item bar or the GOD MODE tag.
+- **Cheat codes:** IDDQD toggles God Mode (wrong codes do nothing), typing it in Pause → Codes sets off the rainbow and shows the tag, God Mode stops damage, and cheats are backed up with your save during tests.
 
 **Coverage:** the tests run about 53% of the game's code (`Assets/Code`). To check it: Window → Analysis → Code Coverage, tick *Enable Code Coverage*, then run the tests; the report lands in `CodeCoverage/` (ignored by git). Coverage needs the editor in Debug mode (the bug icon, bottom right).
 
@@ -383,7 +404,7 @@ Use **Franks Revenge → Dev** in the Unity menu, then press Play in **WorldMap*
 | Start At Frank Cure Fight | Fountain fixed, holy water in hand |
 | Start At Basement (kill the boss) | Every key, Frank beaten, no holy water |
 | Start At Basement (cure the boss) | Every key, Frank cured, holy water in hand |
-| Reset Progress | Clears all keys and flags |
+| Reset Progress | Clears all keys and flags, and turns cheats (God Mode) off |
 
 ## Still to come
 - Kitchen: gore "after" kitchen art (the other dude's head)

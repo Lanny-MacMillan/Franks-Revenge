@@ -29,6 +29,7 @@ public class EnemyGhost : MonoBehaviour
         {
             enemyDead = true;
             Sound.Play("ghostMoan", 0.6f);
+            Difficulty.GhostDied2D(transform.position);
             animator.SetBool("enemyDead", true);
             // can't hurt you while it fades out
             foreach (Collider2D c in GetComponents<Collider2D>())

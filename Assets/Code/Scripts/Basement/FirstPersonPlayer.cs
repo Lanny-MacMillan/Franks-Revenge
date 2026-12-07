@@ -16,6 +16,10 @@ public class FirstPersonPlayer : MonoBehaviour
     public PlayerHealth Health { get; private set; }
     public bool Moving { get; private set; }
 
+    // false while dead, during the invincible moment after a hit, or once the boss is beaten.
+    // (God Mode still gets hit, it just never loses a heart.)
+    public bool CanBeHurt => Health != null && !Health.isDead && !Health.Invincible && !BasementEnding.Active && !BasementBoss.Defeated;
+
     private SpriteRenderer body2D;
     private PlayerMovement move2D;
     private Rigidbody2D rb2D;
@@ -95,18 +99,36 @@ public class FirstPersonPlayer : MonoBehaviour
     // lose a heart and get shoved away from whatever hit you
     public void Hurt(Vector3 from)
     {
-        if (Health == null || Health.isDead || BasementEnding.Active)
+        if (!CanBeHurt)
         {
             return;
         }
-        int before = Health.health;
+        float before = Health.LastHitTime;
         Health.TakeDamage(1, Vector2.zero);
-        if (Health.health < before)
+        if (Health.LastHitTime != before)
         {
             Vector3 away = transform.position - from;
             away.y = 0f;
             push = (away.sqrMagnitude < 0.01f ? -transform.forward : away.normalized) * 6f;
         }
+    }
+
+    // a bat bite: in Easy only every second one costs a heart, the others just shove you back
+    public void BatBite(Vector3 from)
+    {
+        if (!CanBeHurt)
+        {
+            return;
+        }
+        if (Difficulty.BatBiteHurts())
+        {
+            Hurt(from);
+            return;
+        }
+        Health.Graze(Vector2.zero);
+        Vector3 away = transform.position - from;
+        away.y = 0f;
+        push = (away.sqrMagnitude < 0.01f ? -transform.forward : away.normalized) * 6f;
     }
 
     // slide along walls by moving each axis on its own
