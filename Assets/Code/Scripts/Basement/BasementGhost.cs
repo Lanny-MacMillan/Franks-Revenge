@@ -98,6 +98,7 @@ public class BasementGhost : BasementEnemy
     {
         dead = true;
         All.Remove(this);
+        Difficulty.GhostDiedInBasement(transform.position, body.sharedMaterial);
         for (int i = 0; i < deathFrames.Length; i++)
         {
             body.sprite = deathFrames[i];

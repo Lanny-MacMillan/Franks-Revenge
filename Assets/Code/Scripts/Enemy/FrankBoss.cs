@@ -547,6 +547,7 @@ public class FrankBoss : MonoBehaviour
 
         PlayerPrefs.SetInt(defeatedFlag, 1);
         PlayerPrefs.Save();
+        Difficulty.BossBeaten();
         if (healthBar != null)
         {
             healthBar.SetActive(false);
@@ -602,6 +603,7 @@ public class FrankBoss : MonoBehaviour
         PlayerPrefs.SetInt(defeatedFlag, 1);
         PlayerPrefs.SetInt(curedFlag, 1);
         PlayerPrefs.Save();
+        Difficulty.BossBeaten();
         if (healthBar != null)
         {
             healthBar.SetActive(false);

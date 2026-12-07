@@ -3,6 +3,11 @@ using UnityEngine;
 // A glob of green goo the boss spits down the room. Strafe out of the way.
 public class BossSpit : MonoBehaviour
 {
+    // how close the glob's centre has to come to yours to hit. The glob you see is about 0.25 wide, and in first person
+    // you judge dodges from the camera, so this is the glob plus a slim body, not the 0.35 you use for walls.
+    public const float HitRadius = 0.22f;
+    public const float Size = 2f;
+
     private Vector3 velocity;
     private float life = 4f;
     private SpriteRenderer sr;
@@ -13,7 +18,7 @@ public class BossSpit : MonoBehaviour
         sr = gameObject.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
         sr.sharedMaterial = mat;
-        transform.localScale = Vector3.one * 1.6f;
+        transform.localScale = Vector3.one * Size;
     }
 
     private void Update()
@@ -33,10 +38,11 @@ public class BossSpit : MonoBehaviour
         transform.position = next;
 
         FirstPersonPlayer p = FirstPersonPlayer.Instance;
-        if (p != null)
+        // right after a hit you can't be hurt, so globs fly straight through you instead of vanishing for nothing
+        if (p != null && p.CanBeHurt)
         {
             Vector3 d = p.transform.position - next;
-            if (d.x * d.x + d.z * d.z < 0.45f * 0.45f)
+            if (d.x * d.x + d.z * d.z < HitRadius * HitRadius)
             {
                 p.Hurt(next);
                 Destroy(gameObject);

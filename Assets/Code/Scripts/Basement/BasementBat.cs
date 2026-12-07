@@ -93,7 +93,7 @@ public class BasementBat : BasementEnemy
 
         if (diving && Vector3.Distance(pos, target) < touchRange)
         {
-            p.Hurt(transform.position);
+            p.BatBite(transform.position);
             diving = false;
             recoil = 0.35f;
             recoilDir = transform.position - p.transform.position;

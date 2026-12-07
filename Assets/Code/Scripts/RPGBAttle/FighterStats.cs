@@ -123,6 +123,17 @@ public class FighterStats : MonoBehaviour, IComparable
     // impactDelay lines the reaction up with the projectile or swing actually landing
     public void ReceiveDamage(float damage, float impactDelay)
     {
+        // God Mode covers the Candy Dude fight too: you get hit and flinch, but your health doesn't drop
+        if (CompareTag("Hero") && Cheats.GodMode && damage > 0)
+        {
+            StartCoroutine(HitReaction(impactDelay));
+            animator.Play("Damage");
+            GameController controller = GameControllerObj.GetComponent<GameController>();
+            controller.battleText.gameObject.SetActive(true);
+            controller.battleText.text = "Hero takes 0 damage";
+            Invoke(nameof(ContinueGame), 4);
+            return;
+        }
         if (damage > 0)
         {
             StartCoroutine(HitReaction(impactDelay));
@@ -140,6 +151,7 @@ public class FighterStats : MonoBehaviour, IComparable
             }
             if (CompareTag("Enemy"))
             {
+                Difficulty.BossBeaten();
                 Invoke(nameof(PostBathroomScene), 2);
 
             }

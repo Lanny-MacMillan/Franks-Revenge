@@ -162,6 +162,10 @@ public class StoryScene : MonoBehaviour
         }
     }
 
+    // Easy mode doesn't get a scare. It gets a pat on the head.
+    public const string GoodJobWords = "good job buddy!";
+    public const string GoodJobSound = "goodJobBuddy";
+
     // after the credits: silence, then Candy Dude screams in your face, then nothing
     private IEnumerator Scare()
     {
@@ -171,6 +175,18 @@ public class StoryScene : MonoBehaviour
         picture.enabled = false;
         fade.color = Color.black;
         yield return new WaitForSeconds(2.5f);
+
+        if (Difficulty.Easy)
+        {
+            GodModeFx.Celebrate(GoodJobWords, GoodJobSound, KidMode.Font, GodModeFx.Style.Crayon);
+            yield return null;
+            while (GodModeFx.Bursting) // as long as the kids are talking
+            {
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield break;
+        }
 
         fade.color = Color.clear;
         var rt = (RectTransform)scare.transform;

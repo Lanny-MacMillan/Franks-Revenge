@@ -282,3 +282,8 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 5392491b0c32f45568c2676bbe36ea58, type: 3}
     volume: 0.9
     pitchJitter: 0
+  - key: goodJobBuddy
+    clips:
+    - {fileID: 8300000, guid: 096b2e4033aa405d8b628fa674b3f9c3, type: 3}
+    volume: 0.9
+    pitchJitter: 0
