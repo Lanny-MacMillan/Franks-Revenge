@@ -3,13 +3,30 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The fabulous part of God Mode: a rainbow explosion with a big GOD MODE when you unlock it, and a little rainbow
-// GOD MODE tag in the top-right corner for as long as it's on, so you never forget why nothing can hurt you.
+// The big moment: unlocking God Mode slams a huge gold GOD MODE onto the screen (God of War style: gold gradient,
+// blood-red edge, a slow shine), shakes the screen and blows rainbow confetti everywhere. A small gold GOD MODE tag sits
+// in the top-right corner for as long as it's on. Easy mode's crayon look never touches any of it.
+// The same burst, in crayon instead of gold, is Easy mode's "good job buddy!" ending.
 // Runs on unscaled time because you unlock it from the pause menu.
 public class GodModeFx : MonoBehaviour
 {
     public const string TagText = "GOD MODE";
-    public const int Sparks = 90;
+    public const int Sparks = 260;
+    public const float ShakeTime = 0.8f;
+    public const float ShakeAmount = 28f;
+
+    public enum Style { Gold, Crayon }
+
+    // God of War gold: pale gold on top, deep old gold underneath, a dark blood-red edge
+    public static readonly Color GoldTop = new Color(1f, 0.95f, 0.62f);
+    public static readonly Color GoldBottom = new Color(0.72f, 0.5f, 0.08f);
+    public static readonly Color GoldEdge = new Color(0.3f, 0.03f, 0.02f);
+
+    private Style style = Style.Gold;
+    private readonly Dictionary<RectTransform, Vector2> shaken = new Dictionary<RectTransform, Vector2>();
+    private Transform shakenCamera;
+    private Vector3 cameraHome;
+    public static bool Shaking => instance != null && instance.shakenCamera != null || instance != null && instance.shaken.Count > 0;
     public const float BurstTime = 2.6f; // at least; it stretches to last as long as its sound
 
     private float burstLength = BurstTime;
@@ -30,6 +47,7 @@ public class GodModeFx : MonoBehaviour
         public Vector2 velocity;
         public float hue;
         public float spin;
+        public float delay;
     }
 
     public static bool TagShowing => instance != null && instance.tag != null && instance.tag.gameObject.activeSelf;
@@ -64,7 +82,7 @@ public class GodModeFx : MonoBehaviour
     }
 
     // the rainbow explosion with big wobbling words: GOD MODE by default, or anything else (Easy mode's "good job buddy!")
-    public static void Celebrate(string words = TagText, string sound = "keyPickup", TMP_FontAsset font = null)
+    public static void Celebrate(string words = TagText, string sound = "keyPickup", TMP_FontAsset font = null, Style style = Style.Gold)
     {
         if (!Application.isPlaying)
         {
@@ -72,13 +90,13 @@ public class GodModeFx : MonoBehaviour
         }
         GodModeFx fx = Ensure();
         fx.UseMenuFont();
-        if (font != null)
-        {
-            fx.banner.font = font;
-        }
+        fx.banner.font = font != null ? font : (Cheats.Font != null ? Cheats.Font : fx.banner.font);
+        fx.style = style;
         fx.bannerWords = words;
         fx.Burst(sound);
     }
+
+    public static Style BannerStyle => instance != null ? instance.style : Style.Gold;
 
     public static string BannerWords => instance != null ? instance.bannerWords : null;
     private string bannerWords = TagText;
@@ -119,6 +137,7 @@ public class GodModeFx : MonoBehaviour
         t.sizeDelta = new Vector2(200f, 40f); // "GOD MODE" in the pixel font is about 180 wide
         tag.alignment = TextAlignmentOptions.TopRight;
         tag.text = TagText;
+        Gild(tag, 0.25f);
         tag.gameObject.SetActive(false);
 
         banner = Text("Banner", 120f);
@@ -128,6 +147,19 @@ public class GodModeFx : MonoBehaviour
         banner.alignment = TextAlignmentOptions.Center;
         banner.text = TagText;
         banner.gameObject.SetActive(false);
+        KidMode.Exclude(tag);
+        KidMode.Exclude(banner);
+    }
+
+    // gold letters: vertical gradient, dark red outline. shine 0..1 brightens the top a touch
+    private static void Gild(TextMeshProUGUI t, float shine)
+    {
+        t.color = Color.white;
+        t.enableVertexGradient = true;
+        Color top = Color.Lerp(GoldTop, Color.white, shine * 0.6f);
+        t.colorGradient = new VertexGradient(top, top, GoldBottom, GoldBottom);
+        t.outlineColor = GoldEdge;
+        t.outlineWidth = 0.28f;
     }
 
     private TextMeshProUGUI Text(string name, float size)
@@ -154,31 +186,115 @@ public class GodModeFx : MonoBehaviour
             Destroy(s.rt.gameObject);
         }
         sparks.Clear();
+        // three waves of confetti: the slam, then two more pops
         for (int i = 0; i < Sparks; i++)
         {
             var go = new GameObject("Spark", typeof(RectTransform), typeof(Image));
             go.transform.SetParent(transform, false);
             var rt = (RectTransform)go.transform;
-            float size = Random.Range(14f, 34f);
-            rt.sizeDelta = new Vector2(size, size);
+            bool streamer = Random.value < 0.35f;
+            float size = Random.Range(12f, 40f);
+            rt.sizeDelta = streamer ? new Vector2(size * 0.4f, size * 1.6f) : new Vector2(size, size);
             float angle = Random.value * Mathf.PI * 2f;
-            float speed = Random.Range(500f, 1500f);
+            float speed = Random.Range(600f, 1900f);
             var img = go.GetComponent<Image>();
             img.raycastTarget = false;
+            img.color = Color.clear;
             sparks.Add(new Spark
             {
                 rt = rt,
                 img = img,
                 velocity = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * speed,
-                hue = (float)i / Sparks,
-                spin = Random.Range(-720f, 720f),
+                hue = Random.value,
+                spin = Random.Range(-900f, 900f),
+                delay = i < Sparks / 2 ? 0f : (i < Sparks * 3 / 4 ? 0.35f : 0.7f),
             });
         }
         banner.transform.SetAsLastSibling();
         banner.gameObject.SetActive(true);
+        if (style == Style.Gold)
+        {
+            banner.text = bannerWords;
+            Gild(banner, 1f);
+        }
+        else
+        {
+            banner.enableVertexGradient = false;
+            banner.outlineColor = Color.black;
+            banner.outlineWidth = 0.2f;
+        }
         burstAge = 0f;
+        StartShake();
+        if (style == Style.Gold)
+        {
+            Sound.Play("frankSlam"); // the boom under the shake
+        }
         // a voice line (Easy's "good job buddy!") keeps the party going until it's finished talking
         burstLength = Mathf.Max(BurstTime, Sound.Play(sound) + 0.3f);
+    }
+
+    // rattles the game camera and every on-screen menu for a moment
+    private void StartShake()
+    {
+        StopShake();
+        if (Camera.main != null)
+        {
+            shakenCamera = Camera.main.transform;
+            cameraHome = shakenCamera.localPosition;
+        }
+        foreach (Canvas c in FindObjectsByType<Canvas>(FindObjectsInactive.Exclude))
+        {
+            if (!c.isRootCanvas || c.transform == transform)
+            {
+                continue;
+            }
+            foreach (Transform child in c.transform)
+            {
+                if (child is RectTransform rt && !shaken.ContainsKey(rt))
+                {
+                    shaken[rt] = rt.anchoredPosition;
+                }
+            }
+        }
+    }
+
+    private void StopShake()
+    {
+        foreach (var kv in shaken)
+        {
+            if (kv.Key != null)
+            {
+                kv.Key.anchoredPosition = kv.Value;
+            }
+        }
+        shaken.Clear();
+        if (shakenCamera != null)
+        {
+            shakenCamera.localPosition = cameraHome;
+            shakenCamera = null;
+        }
+    }
+
+    private void Shake(float age)
+    {
+        if (age >= ShakeTime)
+        {
+            StopShake();
+            return;
+        }
+        float strength = ShakeAmount * (1f - age / ShakeTime);
+        foreach (var kv in shaken)
+        {
+            if (kv.Key != null)
+            {
+                kv.Key.anchoredPosition = kv.Value + Random.insideUnitCircle * strength;
+            }
+        }
+        if (shakenCamera != null)
+        {
+            shakenCamera.localPosition = cameraHome + (Vector3)(Random.insideUnitCircle * strength * 0.01f);
+        }
+        banner.rectTransform.anchoredPosition = Random.insideUnitCircle * strength * 0.5f;
     }
 
     private void Update()
@@ -186,7 +302,7 @@ public class GodModeFx : MonoBehaviour
         float now = Time.unscaledTime;
         if (tag.gameObject.activeSelf)
         {
-            tag.color = Color.HSVToRGB(Mathf.Repeat(now * 0.4f, 1f), 0.75f, 1f);
+            Gild(tag, Mathf.Max(0f, Mathf.Sin(now * 2.5f))); // a slow shine across the gold
         }
         if (burstAge < 0f)
         {
@@ -196,23 +312,46 @@ public class GodModeFx : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         burstAge += dt;
         float k = burstAge / burstLength;
-        foreach (Spark s in sparks)
+        Shake(burstAge);
+        for (int i = 0; i < sparks.Count; i++)
         {
-            s.rt.anchoredPosition += s.velocity * dt * (1f - k);
+            Spark s = sparks[i];
+            float life = burstAge - s.delay;
+            if (life < 0f)
+            {
+                continue;
+            }
+            // flies out fast, slows, then drifts down like real confetti
+            float slow = Mathf.Clamp01(1f - life / 1.2f);
+            s.velocity += Vector2.down * 900f * dt * (1f - slow);
+            s.velocity *= 1f - dt * 1.5f;
+            s.rt.anchoredPosition += s.velocity * dt;
             s.rt.Rotate(0f, 0f, s.spin * dt);
             Color c = Color.HSVToRGB(Mathf.Repeat(s.hue + now * 1.5f, 1f), 0.85f, 1f);
-            c.a = 1f - k;
+            c.a = Mathf.Clamp01(1.3f - 1.3f * k);
             s.img.color = c;
+            sparks[i] = s;
         }
 
-        // GOD MODE punches in big, wobbles, and every letter is a different colour that keeps cycling
+        // the words slam in big, wobble a little, then fade
         float pop = burstAge < 0.25f ? Mathf.Lerp(3f, 1f, burstAge / 0.25f) : 1f + Mathf.Sin(burstAge * 10f) * 0.05f;
         banner.rectTransform.localScale = Vector3.one * pop;
-        banner.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(burstAge * 7f) * 6f);
-        banner.text = Rainbow(bannerWords, now, Mathf.Clamp01(2f - 2f * k));
+        banner.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(burstAge * 7f) * (style == Style.Gold ? 3f : 6f));
+        float alpha = Mathf.Clamp01(2f - 2f * k);
+        if (style == Style.Gold)
+        {
+            Gild(banner, Mathf.Max(0f, Mathf.Sin(burstAge * 5f))); // light glinting off the gold
+            banner.alpha = alpha;
+        }
+        else
+        {
+            banner.text = Rainbow(bannerWords, now, alpha);
+        }
 
         if (k >= 1f)
         {
+            StopShake();
+            banner.rectTransform.anchoredPosition = Vector2.zero;
             foreach (Spark s in sparks)
             {
                 Destroy(s.rt.gameObject);
@@ -237,6 +376,7 @@ public class GodModeFx : MonoBehaviour
 
     private void OnDestroy()
     {
+        StopShake();
         if (instance == this)
         {
             instance = null;

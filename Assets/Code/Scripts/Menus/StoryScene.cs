@@ -178,7 +178,7 @@ public class StoryScene : MonoBehaviour
 
         if (Difficulty.Easy)
         {
-            GodModeFx.Celebrate(GoodJobWords, GoodJobSound, KidMode.Font);
+            GodModeFx.Celebrate(GoodJobWords, GoodJobSound, KidMode.Font, GodModeFx.Style.Crayon);
             yield return null;
             while (GodModeFx.Bursting) // as long as the kids are talking
             {
