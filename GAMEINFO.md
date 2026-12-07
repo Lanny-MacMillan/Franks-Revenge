@@ -404,7 +404,7 @@ Use **Franks Revenge → Dev** in the Unity menu, then press Play in **WorldMap*
 | Start At Frank Cure Fight | Fountain fixed, holy water in hand |
 | Start At Basement (kill the boss) | Every key, Frank beaten, no holy water |
 | Start At Basement (cure the boss) | Every key, Frank cured, holy water in hand |
-| Reset Progress | Clears all keys and flags |
+| Reset Progress | Clears all keys and flags, and turns cheats (God Mode) off |
 
 ## Still to come
 - Kitchen: gore "after" kitchen art (the other dude's head)
