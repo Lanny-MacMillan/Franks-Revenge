@@ -432,7 +432,17 @@ public class DialogueManager : MonoBehaviour
     // first Up/Down (or W/S) press while choices are showing highlights choice 1, after that the arrows move as usual
     private void SelectFirstChoiceOnArrow()
     {
-        if (EventSystem.current == null || currentStory.currentChoices.Count == 0)
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow)
+            || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S))
+        {
+            ArrowPressed();
+        }
+    }
+
+    // highlights choice 1 if choices are up and none is highlighted yet; otherwise leaves the highlight alone
+    public void ArrowPressed()
+    {
+        if (EventSystem.current == null || !canContinueToNextLine || currentStory == null || currentStory.currentChoices.Count == 0)
         {
             return;
         }
@@ -441,11 +451,7 @@ public class DialogueManager : MonoBehaviour
         {
             return;
         }
-        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow)
-            || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S))
-        {
-            EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
-        }
+        EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
     }
 
     public void MakeChoice(int choiceIndex)
