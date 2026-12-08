@@ -90,16 +90,12 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        if (Locked)
+        // stand still while locked or while a dialogue box is open (otherwise the last run input keeps going)
+        if (Locked || (DialogueManager.GetInstance() != null && DialogueManager.GetInstance().dialogueIsPlaying))
         {
             horizontal = 0f;
+            horizontalMove = 0f;
             animator.SetFloat("Speed", 0f);
-            return;
-        }
-
-        // this will pause player movement if bathroom dialogue window is open
-        if (DialogueManager.GetInstance() != null && DialogueManager.GetInstance().dialogueIsPlaying)
-        {
             return;
         }
 
