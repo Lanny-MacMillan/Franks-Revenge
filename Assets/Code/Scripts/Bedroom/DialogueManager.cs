@@ -154,6 +154,7 @@ public class DialogueManager : MonoBehaviour
 
         if (canContinueToNextLine)
         {
+            SelectFirstChoiceOnArrow();
             for (int i = 0; i < currentStory.currentChoices.Count && i < 9; i++)
             {
                 if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i))
@@ -420,16 +421,31 @@ public class DialogueManager : MonoBehaviour
             choices[i].gameObject.SetActive(false);
         }
 
-        StartCoroutine(SelectFirstChoice());
+        // nothing starts highlighted: if choice 1 were pre-selected, mashing Enter/Space through the text would pick it
+        // (and choice 1 used to be a right riddle answer every time). Pick with a number key, the mouse, or arrows + Enter.
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
     }
 
-    private IEnumerator SelectFirstChoice()
+    // first Up/Down (or W/S) press while choices are showing highlights choice 1, after that the arrows move as usual
+    private void SelectFirstChoiceOnArrow()
     {
-        // Event System requires we clear it first, then wait
-        // for at least one frame before we set the current selected object.
-        EventSystem.current.SetSelectedGameObject(null);
-        yield return new WaitForEndOfFrame();
-        EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
+        if (EventSystem.current == null || currentStory.currentChoices.Count == 0)
+        {
+            return;
+        }
+        GameObject selected = EventSystem.current.currentSelectedGameObject;
+        if (selected != null && selected.activeInHierarchy)
+        {
+            return;
+        }
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.DownArrow)
+            || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.S))
+        {
+            EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
+        }
     }
 
     public void MakeChoice(int choiceIndex)
