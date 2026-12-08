@@ -36,12 +36,12 @@ VAR visit = 1
 // begin riddle 1
 === riddle_1 ===
 The person who built it sold it. The person who bought it never used it. The person who never used it saw it. What is it?
+    * [My soul...]
+        -> my_soul
     * [A coffin?]
         -> coffin
     * [An invisible guitar?]
         -> invisible_guitar
-    * [My soul...]
-        -> my_soul
 
 === coffin ===
 What? No... that's actually pretty clever. The answer I was looking for was an invisible guitar. I'll let you have that one.
@@ -61,12 +61,12 @@ Wow... man... that's dark. And I'm a demon in a closet. Unfortunately that's not
 // begin riddle 2
 === riddle_2 ===
 What jumps higher than a five-story building?
-    * [A kangaroo on cocaine?]
-        -> kangaroo
-    * [Me?]
-        -> me
     * [Anything that can jump. Buildings don't jump!]
         -> anything
+    * [Me?]
+        -> me
+    * [A kangaroo on cocaine?]
+        -> kangaroo
 
 === kangaroo ===
 I mean, I don't really know, I guess it's possible. We'll call that a win.
